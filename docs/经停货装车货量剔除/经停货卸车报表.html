@@ -1,0 +1,1221 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>经停货卸车报表</title><style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1890ff;
+      --primary-hover: #40a9ff;
+      --header-blue: #0658d9;
+      --sidebar-bg: #1c2531;
+      --sidebar-hover: #171e28;
+      --sidebar-active: #0658d9;
+      --sidebar-sub: #1c2531;
+      --sidebar-text: #fff;
+      --bg: #f2f3f7;
+      --card: #fff;
+      --border: #e8e8e8;
+      --text: rgba(0,0,0,.85);
+      --text-secondary: rgba(0,0,0,.45);
+      --focus-ring: rgba(24,144,255,.2);
+      --tag-bg: #f5f5f5;
+      --tag-border: #f0f0f0;
+      --dropdown-shadow: 0 3px 6px -4px rgba(0,0,0,.12), 0 6px 16px 0 rgba(0,0,0,.08), 0 9px 28px 8px rgba(0,0,0,.05);
+      --sidebar-width: 208px;
+      --sidebar-collapsed: 54px;
+      --header-height: 47px;
+      --footer-height: 32px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* 整体：左栏全高 + 右侧主区（对齐 DLC uat layout） */
+    .layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* —— 左侧边栏 —— */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width .28s;
+      overflow: hidden;
+      box-shadow: 2px 0 8px 0 rgba(29,35,41,.05);
+      z-index: 1001;
+    }
+    .layout.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+
+    .sidebar-logo {
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: default;
+    }
+    .sidebar-logo .brand-full {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 50px;
+      white-space: nowrap;
+      letter-spacing: .5px;
+    }
+    .sidebar-logo .brand-full .brand-sep {
+      position: relative;
+      padding-left: 10px;
+      margin-left: 5px;
+    }
+    .sidebar-logo .brand-full .brand-sep::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .sidebar-logo .brand-mini {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.95);
+      color: var(--header-blue);
+      font-size: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+    .layout.sidebar-collapsed .sidebar-logo .brand-full { display: none; }
+    .layout.sidebar-collapsed .sidebar-logo .brand-mini { display: flex; }
+
+    .sidebar-menu {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 0 12px;
+    }
+    .sidebar-menu::-webkit-scrollbar { width: 6px; }
+    .sidebar-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,.35); border-radius: 3px; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      height: 45px;
+      color: var(--sidebar-text);
+      opacity: .9;
+      cursor: pointer;
+      white-space: nowrap;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .menu-item:hover { background: var(--sidebar-hover); opacity: 1; }
+    .menu-item.active { background: var(--sidebar-active); opacity: 1; }
+    .menu-item .menu-icon {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .menu-item .menu-arrow {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: .8;
+    }
+    .layout.sidebar-collapsed .menu-label,
+    .layout.sidebar-collapsed .menu-arrow { display: none; }
+    .layout.sidebar-collapsed .menu-item {
+      padding: 0;
+      justify-content: center;
+    }
+    .layout.sidebar-collapsed .menu-item .menu-icon { margin: 0; }
+
+    .menu-sub { background: var(--sidebar-sub); }
+    .menu-sub .menu-item {
+      padding-left: 30px;
+      height: 45px;
+      font-size: 14px;
+    }
+    .layout.sidebar-collapsed .menu-sub { display: none; }
+
+    /* —— 右侧主容器 —— */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* 顶栏：汉堡 + 页签 + 右侧工具（对齐 Navbar） */
+    .navbar {
+      height: var(--header-height);
+      flex-shrink: 0;
+      background: var(--header-blue);
+      display: flex;
+      align-items: stretch;
+      position: relative;
+      z-index: 9;
+    }
+
+    .hamburger {
+      width: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .hamburger:hover { background: rgba(0,0,0,.08); }
+    .hamburger svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+      transition: transform .28s;
+    }
+    .layout.sidebar-collapsed .hamburger svg { transform: rotate(180deg); }
+
+    .page-tabs {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-end;
+      overflow-x: auto;
+      gap: 0;
+      padding: 0 4px;
+      height: 100%;
+    }
+    .page-tabs::-webkit-scrollbar { height: 0; }
+
+    .page-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      margin-top: 9px;
+      margin-left: 4px;
+      border-radius: 10px 10px 0 0;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    .page-tab:first-child { margin-left: 10px; }
+    .page-tab:hover:not(.active) { background: #0037a0; }
+    .page-tab.active {
+      z-index: 1;
+      background: #f3f4f6;
+      color: #333;
+      font-weight: 500;
+    }
+    .page-tab .tab-close {
+      font-size: 14px;
+      line-height: 1;
+      opacity: .75;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-tab .tab-close:hover {
+      background: #b4bccc;
+      color: #fff;
+      opacity: 1;
+    }
+    .page-tab.active .tab-close { color: #666; opacity: .7; }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 12px 0 8px;
+      color: #fff;
+      flex-shrink: 0;
+      background: var(--header-blue);
+      z-index: 3;
+    }
+    .top-right .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      opacity: .95;
+    }
+    .top-right .icon-btn:hover { opacity: .75; }
+    .top-right .icon-btn svg { width: 18px; height: 18px; fill: #fff; }
+    .top-right .icon-btn .badge {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 7px;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 10px;
+      line-height: 14px;
+      text-align: center;
+    }
+    .top-right .icon-btn.with-badge { position: relative; }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 4px;
+      padding: 0 4px 0 6px;
+      cursor: pointer;
+      border-radius: 4px;
+      height: 40px;
+    }
+    .user-info:hover { opacity: .85; }
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--header-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 14px; color: #fff; white-space: nowrap; }
+    .user-arrow { font-size: 10px; opacity: .85; margin-left: 2px; }
+
+    /* 主内容 */
+    .content-area {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 5px 5px 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .content-card {
+      background: var(--card);
+      border-radius: 4px;
+      padding: 16px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    /* 页脚 */
+    .app-footer {
+      height: var(--footer-height);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      gap: 6px;
+    }
+    .app-footer a { color: var(--text-secondary); text-decoration: none; }
+
+    /* 1. 筛选条件区：名称左+控件右；3 列网格；重置/查询与最后一行底对齐 */
+    .filter-area {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .filter-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 24px;
+      align-items: center;
+    }
+    .filter-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    /* 标签固定宽；过长省略，悬停靠 title 看全称；控件列等宽不被撑开 */
+    .filter-item .filter-label {
+      flex: 0 0 96px;
+      width: 96px;
+      max-width: 96px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .filter-item .filter-control-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .filter-item .filter-control-wrap > .filter-control,
+    .filter-item .filter-control-wrap > .select-wrap,
+    .filter-item .filter-control-wrap > .date-range,
+    .filter-item .filter-control-wrap > .proto-select,
+    .filter-item .filter-control-wrap > .proto-range,
+    .filter-item .filter-control-wrap > .proto-input,
+    .filter-item .filter-control-wrap > .proto-num-range,
+    .filter-item .filter-control-wrap > .proto-auth,
+    .filter-item .filter-control-wrap > .proto-field-switch {
+      width: 100%;
+    }
+    .filter-control, .proto-input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .filter-control:focus, .proto-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+    .filter-control::placeholder, .proto-input::placeholder { color: #bfbfbf; }
+    .proto-input:hover, .filter-control:hover { border-color: var(--primary-hover); }
+
+    /* 原型组件库控件（标准形态见 docs/_共用/PC端原型组件库.html） */
+    .proto-select {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      width: 100%;
+      padding: 0 24px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .proto-select:hover { border-color: var(--primary-hover); }
+    .proto-select .placeholder {
+      color: #bfbfbf;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .proto-select .single-value {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .proto-select .arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-select .clear-x {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .25);
+      display: none;
+      cursor: pointer;
+      z-index: 2;
+      font-size: 0;
+      color: transparent;
+      line-height: 0;
+      overflow: hidden;
+    }
+    .proto-select .clear-x::before,
+    .proto-select .clear-x::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 1.5px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .proto-select .clear-x::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .proto-select .clear-x::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    .proto-select .clear-x:hover { background: rgba(0, 0, 0, .45); }
+    /* 一键清空仅多选；单选不允许清空 */
+    .proto-select.is-multiple.has-value:hover .clear-x { display: block; }
+    .proto-select.is-multiple.has-value:hover .arrow { visibility: hidden; }
+    .proto-select:not(.is-multiple) > .clear-x { display: none !important; }
+    .proto-select.is-multiple {
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px 24px 3px 4px;
+      height: auto;
+    }
+    .proto-tag {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      height: 24px;
+      padding: 0 4px 0 8px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      border-radius: 2px;
+      font-size: 12px;
+      line-height: 22px;
+      color: var(--text);
+    }
+    .proto-tag .tag-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .proto-tag .tag-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .proto-select .search-mirror {
+      flex: 1;
+      min-width: 40px;
+      border: 0;
+      outline: 0;
+      height: 24px;
+      font-size: 14px;
+      background: transparent;
+    }
+    .proto-range {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      padding: 0 8px 0 11px;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .proto-range:hover { border-color: var(--primary-hover); }
+    .proto-range .range-part {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      height: 30px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+    }
+    .proto-range .range-part::placeholder { color: #bfbfbf; text-align: center; }
+    .proto-range .range-sep {
+      color: var(--text-secondary);
+      flex: 0 0 auto;
+      font-size: 13px;
+      padding: 0 4px;
+      line-height: 32px;
+    }
+    .proto-num-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .proto-num-range .proto-input { flex: 1; min-width: 0; }
+    .proto-num-range .num-sep { color: var(--text-secondary); flex-shrink: 0; }
+    .proto-check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      min-height: 32px;
+    }
+    .proto-auth {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      position: relative;
+    }
+    .proto-auth:hover { border-color: var(--primary-hover); }
+    .proto-auth-type {
+      position: relative;
+      flex: 0 0 108px;
+      display: flex;
+      align-items: center;
+      padding: 0 22px 0 11px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .proto-auth-type .type-text {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .proto-auth-type .arrow,
+    .proto-auth-site .arrow {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-auth-site {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px 0 11px;
+      cursor: pointer;
+    }
+    .proto-auth-site input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      height: 30px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+    }
+    .proto-auth-site input::placeholder { color: #bfbfbf; }
+    .proto-field-switch {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      height: 32px;
+    }
+    .proto-field-switch-name {
+      position: relative;
+      flex: 0 0 110px;
+      display: flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 24px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .proto-field-switch-name .name-text {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+    .proto-field-switch-name .arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-field-switch-ctrl { flex: 1; min-width: 0; height: 32px; }
+    .proto-field-switch-ctrl > .proto-range { width: 100%; height: 32px; }
+
+    /* 兼容旧母版写法（新原型请用 proto-*，见组件库） */
+    .select-wrap { position: relative; }
+    .select-wrap .filter-control {
+      appearance: none;
+      padding-right: 28px;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .select-wrap::after {
+      content: "▼";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+    .date-range { display: flex; align-items: center; gap: 8px; }
+    .date-range .filter-control { flex: 1; min-width: 0; }
+    .date-range .sep { color: var(--text-secondary); font-size: 13px; flex-shrink: 0; }
+
+    .filter-actions { display: flex; gap: 8px; flex-shrink: 0; padding-bottom: 1px; }
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn:hover { color: var(--primary); border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+
+    /* 2. 标签切换区 */
+    .content-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+    .content-tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .content-tab:hover { color: var(--primary); }
+    .content-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* 3. 操作按钮区 */
+    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-action {
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-action.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-action:hover { opacity: .85; }
+
+    /* 4. 数据列表区：占满剩余高度，分页始终在底部 */
+    .table-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+    .data-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .data-table th {
+      background: #fafafa;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover { background: #fafafa; }
+    .col-checkbox {
+      width: 48px;
+      min-width: 48px;
+      max-width: 48px;
+      padding-left: 12px;
+      padding-right: 12px;
+      text-align: center !important;
+      box-sizing: border-box;
+    }
+    .col-checkbox input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      vertical-align: middle;
+    }
+    /* 表头维度切换列：用类名定宽，禁止改用 th:first-child（会误伤复选框列） */
+    .col-dim-switch {
+      min-width: 140px;
+      width: 140px;
+      text-align: center !important;
+      box-sizing: border-box;
+    }
+    .th-dim-switch {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 28px;
+      box-sizing: border-box;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    /* 冻结列基类；有冻结时表加 .is-sticky-cols；末左冻加 .col-sticky-edge；N 列宽/left 按本页写 */
+    .data-table.is-sticky-cols {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .data-table.is-sticky-cols th,
+    .data-table.is-sticky-cols td {
+      border: 0;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background-clip: padding-box;
+    }
+    .data-table.is-sticky-cols tr > :first-child { border-left: 1px solid var(--border); }
+    .data-table.is-sticky-cols thead th { border-top: 1px solid var(--border); }
+    .data-table .col-sticky {
+      position: sticky;
+      background-color: #fff;
+      background-clip: padding-box;
+      z-index: 2;
+    }
+    .data-table thead .col-sticky { background-color: #fafafa; z-index: 3; }
+    .data-table tbody tr:hover .col-sticky { background-color: #fafafa; }
+    .data-table .col-sticky-edge { z-index: 4; overflow: visible; }
+    .data-table thead .col-sticky-edge { z-index: 5; }
+    .data-table .col-sticky-edge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      transform: translateX(100%);
+      pointer-events: none;
+      box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .18);
+    }
+    .data-table .col-sticky-right {
+      position: sticky;
+      right: 0;
+      background-color: #fff;
+      background-clip: padding-box;
+      z-index: 4;
+      min-width: 88px;
+      width: 88px;
+      overflow: visible;
+    }
+    .data-table thead .col-sticky-right { background-color: #fafafa; z-index: 5; }
+    .data-table tbody tr:hover .col-sticky-right { background-color: #fafafa; }
+    .data-table .col-sticky-right::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 10px;
+      transform: translateX(-100%);
+      pointer-events: none;
+      box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .18);
+    }
+    .cell-placeholder { color: var(--text-secondary); }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .pagination .total { margin-right: 8px; }
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    .page-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .page-btn.active { color: var(--primary); border-color: var(--primary); }
+    .page-btn.disabled { opacity: .4; cursor: not-allowed; }
+    .page-jump { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+    .page-jump input {
+      width: 48px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      text-align: center;
+      font-size: 13px;
+      outline: none;
+    }
+  
+    /* 查询条件展开/收起：仅箭头，无边框及底色 */
+    .filter-toggle { width: 24px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .filter-toggle::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateY(2px) rotate(-45deg); }
+    .filter-toggle[aria-expanded="false"]::before { transform: translateY(-2px) rotate(135deg); }
+    .filter-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .filter-grid > .filter-item[hidden] { display: none; }
+  
+    .proto-modal {
+      width: 520px;
+      max-width: 100%;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--dropdown-shadow);
+      overflow: hidden;
+    }
+    .proto-modal.is-md { width: 560px; }
+    .proto-modal.is-lg { width: 800px; }
+    .proto-modal-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .proto-modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .proto-modal-close {
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .proto-modal-close:hover { color: var(--text); background: rgba(0,0,0,.04); }
+    .proto-modal-bd { padding: 24px; }
+    .proto-modal-ft {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* 表单弹框：栏内「字段名固定宽右对齐 + 控件」；双列时左右两栏等宽（对齐现网） */
+    .proto-form-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+    .proto-form-item:last-child { margin-bottom: 0; }
+    .proto-form-label {
+      flex: 0 0 120px;
+      width: 120px;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .proto-form-label.is-long {
+      flex-basis: 140px;
+      width: 140px;
+      white-space: normal;
+    }
+    .proto-form-label .req {
+      color: var(--danger);
+      margin-right: 4px;
+    }
+    .proto-form-ctrl {
+      flex: 1;
+      min-width: 0;
+    }
+    .proto-form-ctrl > .proto-select,
+    .proto-form-ctrl > .proto-input,
+    .proto-form-ctrl > .proto-range,
+    .proto-form-ctrl > .proto-auth,
+    .proto-form-ctrl > .proto-field-switch,
+    .proto-form-ctrl > .proto-time {
+      width: 100%;
+    }
+    .proto-time {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      padding: 0 28px 0 11px;
+      cursor: pointer;
+    }
+    .proto-time .time-val {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .proto-time .time-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-secondary);
+      opacity: .75;
+    }
+
+.data-table tbody tr.selected-row{background:#e6f7ff}.data-table tbody tr{cursor:pointer}#table-actions{display:flex;gap:8px}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}[hidden]{display:none!important}.menu-item.active .menu-label{white-space:normal}.navbar .page-tabs{flex:1}.navbar .page-tab{white-space:nowrap}.navbar .top-right{padding:0 18px}.content-card{gap:14px;padding:16px}.content-tab{background:none;border-top:0;border-left:0;border-right:0}.action-bar{align-items:center;justify-content:space-between}.table-scroll{border-top:1px solid #e5e7eb}.data-table{font-size:12px}.data-table td{white-space:nowrap;padding:11px 12px}.data-table th{position:sticky;top:0;z-index:2;font-weight:600}.link{background:none;border:0;color:#1890ff;padding:0 6px;font-size:12px}.link:hover{text-decoration:underline}.danger{color:#f5222d}.reason-cell{max-width:250px}.reason-text{display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status{display:inline-block;padding:3px 7px;border-radius:3px;background:#f3f4f6}.status.green{color:#389e0d;background:#f6ffed}.status.orange{color:#d48806;background:#fffbe6}.status.red{color:#cf1322;background:#fff1f0}.totals{display:flex;gap:24px;font-size:12px;color:#777;flex-wrap:wrap;padding:12px 0}.totals b{font-weight:600;color:#333;margin-left:5px}.proto-select{min-width:0;position:relative;cursor:pointer}.proto-select .sel-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;display:flex;gap:3px;align-items:center}.ph{color:#aaa}.proto-dropdown{display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:100%;width:max-content;max-width:min(550px,80vw);max-height:260px;overflow:auto;background:white;border:1px solid #e5e7eb;box-shadow:0 6px 20px #0002;z-index:1100;padding:5px 0;border-radius:4px}.proto-select.open .proto-dropdown{display:block}.proto-option{padding:9px 12px;white-space:normal;line-height:1.4;font-size:13px}.proto-option:hover,.proto-option.is-selected{background:#e6f7ff;color:#1890ff}.proto-select .clear-x{display:none;position:absolute;right:9px;background:white;z-index:1}.proto-select.is-multiple:hover .clear-x{display:block}.proto-tag{flex-shrink:0}.proto-auth-type{max-width:110px;flex:0 0 110px;padding:0!important}.proto-auth-type .proto-select{border:0;background:transparent;padding-left:7px!important}.proto-auth-site{padding:0!important;min-width:0}.proto-auth-site>.proto-select{width:100%;border:0}.proto-field-switch>.proto-select{flex:0 0 105px}.proto-range{display:flex;align-items:center;gap:3px;padding:0 5px;min-width:0}.proto-range input{border:0;width:46%;min-width:0;outline:none;font-size:12px}.filter-label{font-size:12px}.filter-area{position:relative;z-index:10}.filter-grid{row-gap:12px}.filter-control-wrap{min-width:0}.proto-modal{background:white;width:620px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column}.proto-modal.wide{width:1060px}.proto-modal-hd{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;border-bottom:1px solid #eee}.proto-modal-title{font-size:16px;font-weight:600}.proto-modal-bd{overflow:auto;padding:22px;min-height:0}.proto-modal-ft{padding:14px 22px;border-top:1px solid #eee;display:flex;gap:9px;justify-content:flex-end}.modal-mask{position:fixed;inset:0;background:#0006;z-index:2000;display:flex;align-items:center;justify-content:center}.proto-form-single{display:flex;flex-direction:column;gap:16px}.proto-form-double{display:grid;grid-template-columns:1fr 1fr;gap:14px}.proto-form-item{display:flex;align-items:center;gap:12px;min-width:0}.proto-form-label{width:118px;flex:0 0 118px;text-align:right;color:#666;font-size:13px;line-height:1.6}.proto-form-control{flex:1;min-width:0;line-height:1.7;font-size:13px;word-break:break-all}.proto-form-control .proto-select{width:100%}.req{color:#f5222d;margin-right:4px}.unit-input{display:flex;align-items:center;gap:10px}.form-divider{border-bottom:1px solid #eee;margin:20px 0}.proto-input{width:100%}.proto-form-control textarea{height:72px;resize:vertical;padding:8px}.upload{border:1px dashed #bbb;display:inline-block;cursor:pointer;padding:14px 24px;color:#666}.upload-thumb{width:80px;height:60px;object-fit:contain;border:1px solid #ddd;margin:8px}.detail-task{font-size:13px;color:#777;margin-bottom:20px}.media-grid{display:flex;gap:15px;flex-wrap:wrap;margin-top:20px}.media-grid a{width:210px;text-align:center;color:#1890ff;font-size:12px}.media-grid img{width:210px;height:140px;object-fit:contain;border:1px solid #ddd;display:block;margin-bottom:5px}.audit-choice{display:grid;grid-template-columns:1fr;gap:9px;border:1px solid #eee;padding:16px;margin-bottom:20px}.audit-choice label{display:flex;align-items:center;gap:8px}.audit-choice span{font-size:12px;margin:0 0 9px 22px;color:#888}.audit-choice b{margin-left:auto;font-size:14px}.muted{color:#999}.long-text{line-height:1.9;font-size:14px}.export-choice{display:flex;gap:10px;padding:13px}.export-choice span{margin-left:10px;font-size:12px}.error{color:#cf1322;font-size:13px;padding:0 22px;line-height:1.8}.error:not(:empty){padding-bottom:14px}.toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);padding:12px 24px;box-shadow:0 3px 20px #0002;background:white;border-radius:5px;z-index:3000;display:none}.toast.show{display:block}.empty-cell{height:180px;color:#999}.pda-link{color:#fff;font-size:12px;text-decoration:none;margin-right:20px}input[type=checkbox]{accent-color:#1890ff}
+
+/* 本页布局约束：表体局部滚动，滚动条与分页始终可见。 */
+.main-container,.content-area,.content-card,.table-area,.table-scroll{min-width:0;max-width:100%}
+.content-area,.content-card,.table-area{overflow:hidden}
+.filter-area,.content-tabs,.action-bar,.totals,.pagination{flex-shrink:0}
+.table-scroll{flex:1 1 0;min-height:80px;overflow:auto;overscroll-behavior:contain}
+.table-scroll::-webkit-scrollbar{width:10px;height:0}
+.table-scroll::-webkit-scrollbar-thumb{background:#b8bec7;border-radius:6px;border:2px solid #f5f6f8}
+.x-scroll{height:16px;flex:0 0 16px;overflow-x:scroll;overflow-y:hidden;background:#f4f5f7;scrollbar-color:#9fa8b4 #edf0f3;scrollbar-width:auto}
+.x-scroll>div{height:1px}
+.x-scroll::-webkit-scrollbar{height:13px}
+.x-scroll::-webkit-scrollbar-track{background:#edf0f3;border-radius:5px}
+.x-scroll::-webkit-scrollbar-thumb{background:#a8b0bb;border:2px solid #edf0f3;border-radius:6px}
+.x-scroll::-webkit-scrollbar-thumb:hover{background:#7f8a98}
+.filter-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px;row-gap:12px}
+.filter-item .filter-label{font-size:13px;flex-basis:100px;width:100px;max-width:100px}
+.filter-actions{gap:8px}
+.switch-filter>.proto-field-switch{width:100%}
+.proto-field-switch{gap:8px}
+.proto-field-switch .proto-field-switch-name{flex:0 0 100px;width:100px;padding:0 23px 0 10px;border:1px solid var(--border);background:#fff;justify-content:flex-start;}
+.proto-field-switch-name .name-text{font-size:13px;display:block}
+.proto-field-switch-ctrl{flex:1;min-width:0}
+.proto-field-switch-ctrl>.proto-input{width:100%}
+.proto-field-switch-ctrl>.proto-range{width:100%;padding:0 7px;gap:0}
+.proto-range .range-part{width:0;flex:1;min-width:0;height:30px;font-size:12px;text-align:center}
+.proto-range .range-sep{padding:0 4px;font-size:12px}
+.proto-range .range-icon{width:14px;height:14px;flex:0 0 14px;color:#bfbfbf;margin-left:4px;cursor:pointer}
+.proto-auth .proto-auth-type{flex:0 0 100px;max-width:100px;padding:0 22px 0 9px!important}
+.proto-auth .proto-auth-site{padding:0 23px 0 10px!important;flex:1}
+.proto-auth .type-text,.proto-auth .site-text{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proto-auth-type.open>.proto-dropdown,.proto-auth-site.open>.proto-dropdown{display:block}
+.proto-auth .proto-option .check{display:inline-flex;width:14px;height:14px;border:1px solid #d9d9d9;margin-right:8px;vertical-align:middle;align-items:center;justify-content:center;border-radius:2px;font-size:11px;color:#fff}
+.proto-auth .proto-option.is-selected .check{background:#1890ff;border-color:#1890ff}
+.proto-select.is-multiple:not(:has(.proto-tag)) .clear-x{display:none}
+.proto-select.is-multiple:has(.proto-tag):hover>.arrow{display:none}
+.proto-tag .tag-close{cursor:pointer}
+.date-popover{position:fixed;width:345px;background:#fff;padding:16px;border:1px solid #ddd;box-shadow:0 6px 24px #0002;border-radius:4px;z-index:1500}
+.date-popover label{font-size:13px;color:#666;display:block;margin-bottom:10px}
+.date-popover input{padding:8px;width:100%;border:1px solid #ddd;border-radius:3px}
+.date-popover footer{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+@media(max-width:1200px){.filter-grid{column-gap:12px}.filter-item .filter-label,.proto-field-switch .proto-field-switch-name{flex-basis:88px;width:88px;max-width:88px}.proto-auth .proto-auth-type{flex-basis:82px;max-width:82px}.filter-actions .btn{padding:0 10px}}
+.x-scroll{position:relative;overflow:hidden;height:14px;flex-basis:14px;touch-action:none;cursor:pointer;border-radius:6px;border:1px solid #e9ecf0;background:#f0f2f5}.x-scroll>#x-scroll-width{display:none}.x-scroll>.x-handle{position:absolute;height:10px;top:1px;border-radius:5px;background:#9ca6b4;cursor:grab;min-width:36px}.x-scroll>.x-handle:hover{background:#758397}.x-scroll:active>.x-handle{cursor:grabbing;background:#6a778a}.x-scroll:focus-visible{outline:2px solid #1890ff;outline-offset:2px}.reason-text.reason-hover{color:inherit;font-size:12px;cursor:help;padding:0;display:block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reason-tooltip{display:none;position:fixed;z-index:4000;background:#30343b;color:#fff;border-radius:4px;padding:10px 13px;max-width:440px;line-height:1.7;font-size:13px;box-shadow:0 4px 15px #0002;pointer-events:none;white-space:normal;word-break:break-word}.reason-tooltip.visible{display:block}.video-file video{width:100%;max-height:400px;background:#eee}.video-file p{font-size:13px;color:#666}.col-checkbox{width:48px;min-width:48px;max-width:48px}.approval-info{gap:14px}.approval-info .proto-form-label{white-space:nowrap}
+</style></head><body>
+<div class="layout" id="layout"><aside class="sidebar"><div class="sidebar-logo"><span class="brand-full">数智分拨 <span class="brand-sep">DLC</span></span><span class="brand-mini">DLC</span></div><nav class="sidebar-menu"><div class="menu-item active"><span class="menu-icon">▤</span><span class="menu-label">经停货卸车报表</span></div></nav></aside>
+<div class="main-container"><header class="navbar"><button class="hamburger" id="sidebarToggle" aria-label="折叠侧栏" style="background:none;border:0;color:white;font-size:20px">☰</button><div class="page-tabs"><div class="page-tab active">经停货卸车报表</div></div><div class="top-right"><a class="pda-link" href="经停货操作限制-PDA.html" target="_blank">分拨PDA</a><span class="user-info">杭州分拨中心 · 审核员甲</span></div></header>
+<main class="content-area"><div class="content-card"><section id="filters" class="filter-area"></section><nav id="contentTabs" class="content-tabs"></nav><div class="action-bar"><div id="table-actions"><button class="btn-action primary" onclick="exportDialog()">导出</button></div><span class="muted" style="font-size:12px">单位：吨；子单明细重量单位：千克</span></div><section class="table-area"><div class="table-scroll"><table class="data-table" id="data"></table></div><div class="x-scroll" id="x-scroll" tabindex="0" role="region" aria-label="数据列表横向滚动条"><div id="x-scroll-width"></div><div class="x-handle" id="x-handle"></div></div><div class="totals" id="totals"></div><div class="pagination" id="pagination"></div></section></div></main><footer class="app-footer">中通快运 · 数智分拨</footer></div></div>
+<div class="modal-mask" id="mask" hidden><section class="proto-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="proto-modal-hd"><span class="proto-modal-title" id="modal-title"></span><button class="proto-modal-close" aria-label="关闭" onclick="closeModal()">×</button></header><div class="proto-modal-bd" id="modal-body"></div><div class="error" id="modal-error" role="alert"></div><footer class="proto-modal-ft" id="modal-foot"></footer></section></div><div class="date-popover" id="date-popover" hidden><label for="date-value">选择日期时间</label><input type="datetime-local" id="date-value" step="1"><footer><button class="btn" onclick="document.getElementById('date-popover').hidden=true">取消</button><button class="btn btn-primary" onclick="applyDateRange()">确定</button></footer></div><div id="toast" class="toast" role="status"></div><script>const KEY='stopover-review-v1';
+const reasons=['上一站交接混乱，隔离带的货和交接单明细不一致','上一站码放不合理，若不经停车混卸难以把货全部卸出来','上一站交接码放不合理，不整理会出现货物坍塌','其他'];
+const demoPicture='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380"><rect width="640" height="380" fill="#f1f2f4"/><path d="M65 300V125L320 45l255 80v175Z" fill="none" stroke="#89919b" stroke-width="5"/><g fill="#d3d7dc" stroke="#89919b" stroke-width="3"><path d="M130 220h90v80h-90zM230 220h90v80h-90zM180 140h90v80h-90zM390 180h120v120H390z"/></g><text x="320" y="350" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#717983">作业现场材料</text></svg>');
+function seed(){
+ const tasks=[1,2,3,4].map((n)=>({id:n,no:'ZT20261204RW00'+n,site:'杭州分拨中心',route:'始发分拨—杭州分拨中心—目的分拨',unDone:n>=3,loadDone:n===4,main:'ZT20261204RW00'+n,applications:[],hq:{un:'待审核',load:'待审核'},hqBy:{},hqAt:{},logs:[]}));
+ const app=(id,cap,status='同意卸货')=>({id:'ZT20261204SQ'+id,status,cap,reason:status==='待审核'?'':reasons[0],other:'',by:status==='待审核'?'':'主管甲',at:status==='待审核'?'':'2026-12-04 09:10:00',created:'2026-12-04 09:00:00',who:'操作员甲',images:status==='待审核'?[]:[{name:'ZT现场材料.svg',url:demoPicture}]});
+ tasks[1].applications=[app('002',1)];tasks[2].applications=[app('003',4)];tasks[3].applications=[app('004A',2),app('004B',4)];
+ const cargo=[
+ {id:'ZT202612040101',t:1,w:.2,kind:'经停货物',un:false,load:false,next:'目的分拨'},
+ {id:'ZT202612040102',t:1,w:.1,kind:'正常到站',un:false,load:false,next:'杭州分拨中心'},
+ {id:'ZT202612040103',t:1,w:.1,kind:'漏扫货物',un:false,load:false,next:'—'},
+ {id:'ZT202612040201',t:2,w:.9,kind:'经停货物',un:true,load:false,next:'目的分拨'},
+ {id:'ZT202612040202',t:2,w:.2,kind:'经停货物',un:false,load:false,next:'目的分拨'},
+ {id:'ZT202612040203',t:2,w:.1,kind:'正常到站',un:false,load:false,next:'杭州分拨中心'},
+ {id:'ZT202612040301',t:3,w:1.2,kind:'经停货物',un:true,load:true,next:'目的分拨'},
+ {id:'ZT202612040302',t:3,w:2,kind:'经停货物',un:true,load:false,next:'目的分拨'},
+ {id:'ZT202612040401',t:4,w:1.2,kind:'经停货物',un:true,load:true,next:'目的分拨'},
+ {id:'ZT202612040402',t:4,w:.8,kind:'经停货物',un:true,load:true,next:'目的分拨'}];
+ tasks[0].applications=[];tasks[3].hq={un:'认可货量',load:'待审核'};tasks[3].hqBy={un:'总部审核员甲'};tasks[3].hqAt={un:'2026-12-04 10:20:00'};
+ return {tasks,cargo};
+}
+function readState(){let data;try{data=JSON.parse(localStorage.getItem(KEY))||seed()}catch{data=seed()}const full=v=>typeof v==='string'?v.replace(/杭州分拨(?!中心)/g,'杭州分拨中心'):v;for(const t of data.tasks){t.site=full(t.site);t.route=full(t.route)}for(const c of data.cargo)c.next=full(c.next);return data}
+const sampleVideo='data:video/mp4;base64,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';
+function ensureReviewSamples(data){
+ for(const n of [5,6,7])if(!data.tasks.some(t=>t.id===n)){data.tasks.push({id:n,no:'ZT20261204RW00'+n,main:'ZT20261204RW00'+n,site:'杭州分拨中心',route:'始发分拨—杭州分拨中心—目的分拨',unDone:false,loadDone:false,applications:[{id:'ZT20261204SQ00'+n,status:'待审核',cap:null,reason:'',other:'',by:'',at:'',created:'2026-12-04 11:'+String(n*5).padStart(2,'0')+':00',who:n===6?'操作员乙':'操作员甲',images:[]}],hq:{un:'待审核',load:'待审核'},hqBy:{},hqAt:{},logs:[]});data.cargo.push({id:'ZT202612040'+n+'01',t:n,w:.2,kind:'经停货物',un:false,load:false,next:'目的分拨'})}
+ const t=data.tasks.find(t=>t.id===4);if(t){const a=t.applications.find(a=>a.status==='同意卸货');if(a&&!a.videos)a.videos=[{name:'ZT现场视频.mp4',url:sampleVideo}];if(!t.logs.length)t.logs.push({type:'卸车货量',before:'待审核',after:'认可货量',by:'总部审核员甲',at:'2026-12-04 10:20:00',note:'现场材料核查通过'})}return data}
+let state=ensureReviewSamples(readState());save();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{} }
+function refresh(){state=ensureReviewSamples(readState());save()}
+const task=id=>state.tasks.find(t=>t.id===Number(id));
+const latest=t=>t.applications.at(-1);
+const latestApproved=t=>t.applications.filter(a=>a.status==='同意卸货').at(-1);
+const tonnes=x=>Number(x).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+const sum=(t,type)=>state.cargo.filter(c=>c.t===t.id&&c.kind==='经停货物'&&c[type]).reduce((n,c)=>n+c.w,0);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleString('sv-SE');
+function requestTask(id){refresh();const t=task(id),a=latest(t);if(a?.status==='待审核')return false;t.applications.push({id:'ZT'+Date.now(),created:now(),who:'操作员甲',status:'待审核',cap:null,reason:'',other:'',by:'',at:'',images:[]});save();return true}
+const unNo=t=>'ZT20261204X'+t.id+'01';const loadNo=t=>'ZT20261204Z'+t.id+'01';
+let tab='数据汇总',filters={},expanded=false,modalTask=null,modalApp=null,media=[],selectedRow=-1;
+const tabs=['数据汇总','子单明细','主管审核','总部货量审核'];
+const hqStates=['待审核','认可货量','不认可货量'];
+const btn=(label,fn,primary=false)=>`<button class="btn ${primary?'btn-primary':''}" onclick="${fn}">${label}</button>`;
+function toast(s){document.getElementById('toast').textContent=s;document.getElementById('toast').classList.add('show');setTimeout(()=>document.getElementById('toast').classList.remove('show'),2600)}
+function select(id,opts,multi=false,value=''){const vals=Array.isArray(value)?value:[value];return `<div class="proto-select ${multi?'is-multiple':''}" data-select="${id}" data-multi="${multi}" tabindex="0"><span class="sel-value">${multi?(value.length?value.map(v=>`<span class="proto-tag">${esc(v)}<span class="tag-close" data-remove="${esc(v)}">×</span></span>`).join(''):'<span class="ph">请选择</span>'):esc(value||'请选择')}</span>${multi?'<span class="clear-x" title="清空">×</span>':''}<span class="arrow"></span><div class="proto-dropdown">${opts.map(v=>`<div class="proto-option ${vals.includes(v)?'is-selected':''}" data-value="${esc(v)}">${esc(v)}</div>`).join('')}</div></div>`}
+function field(label,html){return `<div class="filter-item"><span class="filter-label" title="${esc(label)}">${label}</span><div class="filter-control-wrap">${html}</div></div>`}
+function switchField(id,opts,value,control){return `<div class="filter-item switch-filter"><div class="proto-field-switch"><div class="proto-select proto-field-switch-name" data-select="${id}" data-multi="false" tabindex="0"><span class="sel-value name-text">${esc(value)}</span><span class="arrow"></span><div class="proto-dropdown">${opts.map(v=>`<div class="proto-option ${v===value?'is-selected':''}" data-value="${esc(v)}">${esc(v)}</div>`).join('')}</div></div><div class="proto-field-switch-ctrl">${control}</div></div></div>`}
+function authPart(id,opts,vals,type=false){return `<div class="${type?'proto-auth-type':'proto-auth-site'}" data-select="${id}" data-multi="true" tabindex="0"><span class="sel-value ${type?'type-text':'site-text'} ${vals.length?'':'ph'}" title="${esc(vals.join('、'))}">${esc(vals.length?vals.join('、'):type?'组织类型':'请输入分拨中心')}</span><span class="arrow"></span><div class="proto-dropdown">${opts.map(v=>`<div class="proto-option ${vals.includes(v)?'is-selected':''}" data-value="${esc(v)}"><span class="check">${vals.includes(v)?'✓':''}</span>${esc(v)}</div>`).join('')}</div></div>`}
+function captureInputs(){for(const [id,key] of [['q-number','number'],['q-start','start'],['q-end','end'],['q-package','package']]){let el=document.getElementById(id);if(el)filters[key]=el.value}}
+function toggleFilters(){captureInputs();expanded=!expanded;renderFilters()}
+function renderFilters(){
+ const common=[switchField('idType',['任务号','交接单号','子单号'],filters.idType||'任务号',`<input class="proto-input" id="q-number" placeholder="请输入编号" value="${esc(filters.number||'')}">`),field('分拨中心',`<div class="proto-auth">${authPart('orgType',['直营分拨中心','服务站'],filters.orgType||[],true)}${authPart('site',['杭州分拨中心'],filters.site||[])}</div>`),field('运输线路',select('route',[state.tasks[0].route],true,filters.route||[]))];
+ const times=tab==='主管审核'?['申请时间','主管审核时间']:tab==='子单明细'?['扫描时间','总部审核时间']:['卸车完成时间','封签发车时间','总部审核时间'];
+ const calendar='<svg class="range-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2h1V1h1v1h6V1h1v1h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 4v7h10V6H3zm0-1h10V3H3v2z"/></svg>';
+ common.push(switchField('timeType',times,filters.timeType||times[0],`<div class="proto-range"><input class="range-part" type="text" id="q-start" placeholder="开始日期时间" aria-label="开始日期时间" title="开始日期时间" value="${esc(filters.start||'')}" onclick="openDateRange(this)"><span class="range-sep">至</span><input class="range-part" type="text" id="q-end" placeholder="结束日期时间" aria-label="结束日期时间" title="结束日期时间" value="${esc(filters.end||'')}" onclick="openDateRange(this)">${calendar}</div>`));
+ common.push(field(tab==='主管审核'?'主管审核状态':'卸车货量审核状态',select('status',tab==='主管审核'?['待审核','同意卸货','不同意卸货']:hqStates,true,filters.status||[])));
+ common.push(field(tab==='主管审核'?'审核人':'装车货量审核状态',select('status2',tab==='主管审核'?['主管甲','主管乙']:hqStates,true,filters.status2||[])));
+ if(expanded){common.push(field('允许原因',select('reason',reasons,true,filters.reason||[])));common.push(field('操作人员',select('operator',['操作员甲','操作员乙'],true,filters.operator||[])));common.push(field('作业类型',select('type',['全部','卸车','装车'],false,filters.type||'全部')));common.push(field('包装类型',`<input class="proto-input" id="q-package" placeholder="请输入包装类型" value="${esc(filters.package||'')}">`));common.push(field('下一网点',select('next',['杭州分拨中心','目的分拨'],true,filters.next||[])));common.push(field('总部审核人',select('hqby',['总部审核员甲'],true,filters.hqby||[])));}
+ document.getElementById('filters').innerHTML=`<div class="filter-grid">${common.join('')}</div><div class="filter-actions">${btn('重置','resetFilters()')}${btn('查询','search()',true)}<button class="filter-toggle" aria-label="更多查询条件" aria-expanded="${expanded}" onclick="toggleFilters()"></button></div>`;
+}
+let dateTarget='';
+function openDateRange(el){captureInputs();dateTarget=el.id;const pop=document.getElementById('date-popover');const rect=el.closest('.proto-range').getBoundingClientRect();document.getElementById('date-value').value=el.value?el.value.replace(' ','T'):'';pop.hidden=false;pop.style.left=Math.min(rect.left,window.innerWidth-360)+'px';pop.style.top=(rect.bottom+8)+'px';}
+function applyDateRange(){const value=document.getElementById('date-value').value;document.getElementById(dateTarget).value=value.replace('T',' ');captureInputs();document.getElementById('date-popover').hidden=true;}
+
+function search(){filters.number=document.getElementById('q-number').value.trim();filters.start=document.getElementById('q-start').value;filters.end=document.getElementById('q-end').value;filters.package=document.getElementById('q-package')?.value||'';renderTable();toast('查询完成')}
+function resetFilters(){filters={};renderFilters();renderTable()}
+function badge(x){return `<span class="status ${x.includes('认可')&&!x.includes('不认')||x==='同意卸货'||x==='已完成'||x==='已封签发车'?'green':x.includes('不')?'red':'orange'}">${esc(x)}</span>`}
+function money(t,type){return t.hq[type]==='认可货量'?tonnes(sum(t,type==='un'?'un':'load')):'0'}
+function row(t,mode,c=null,a=null){const l=a||latestApproved(t),app=a||latest(t);const o={task:t,app:a,cargo:c,kind:mode};
+ Object.assign(o,{'分拨中心':t.site,'任务号':t.no,'运输线路':t.route,'交接单号':c?(mode==='装车'?loadNo(t):unNo(t)):(mode==='装车'?loadNo(t):unNo(t)),'作业类型':mode,'出库网点':mode==='装车'?t.site:'始发分拨','下一网点':mode==='装车'?'目的分拨':t.site,'下一分拨库区':'主库区','实际卸车货量(t)':mode==='装车'?'—':tonnes(sum(t,'un')),'实际装车货量(t)':mode==='卸车'?'—':tonnes(sum(t,'load')),'允许重量(t)':l?.cap??'—','任务累计已卸货量(t)':tonnes(sum(t,'un')),'允许原因':l?.reason||'—','其他原因说明':l?.other||'—','主管审核人':l?.by||'—','主管审核时间':l?.at||'—','卸车完成状态':mode==='装车'?'—':t.unDone?'已完成':'未完成','卸车完成时间':mode==='装车'||!t.unDone?'—':'2026-12-04 10:00:00','封签发车状态':mode==='卸车'?'—':t.loadDone?'已封签发车':'未封签发车','封签发车时间':mode==='卸车'||!t.loadDone?'—':'2026-12-04 10:10:00','卸车货量审核状态':t.hq.un,'认可卸车货量(t)':mode==='装车'?'—':money(t,'un'),'卸车货量审核人':t.hqBy.un||'—','卸车货量审核时间':t.hqAt.un||'—','装车货量审核状态':t.hq.load,'认可装车货量(t)':mode==='卸车'?'—':money(t,'load'),'装车货量审核人':t.hqBy.load||'—','装车货量审核时间':t.hqAt.load||'—','相关卸车交接单是否全部完成':t.unDone?'是':'否','相关装车交接单是否全部封签发车':t.loadDone?'是':'否','主管审核状态':app?.status||'未申请','申请人':app?.who||'—','申请时间':app?.created||'—','审核人':app?.by||'—','审核时间':app?.at||'—','最新申请状态':latest(t)?.status||'未申请','最新已批准累计上限(t)':latestApproved(t)?.cap??'—','申请编号':app?.id||'—','寄件网点':'始发网点','寄件分拨':'始发分拨','目的分拨':'目的分拨','规定路由下一站':'目的分拨','包装类型':'纸箱','操作人员':'操作员甲','扫描时间':'2026-12-04 09:30:00','作业记录状态':'有效'});
+ if(c){o['子单号']=c.id;o['子单操作结算重量(kg)']=tonnes(c.w*1000);o['对应货量审核状态']=t.hq[mode==='卸车'?'un':'load'];o['认可计入货量(kg)']=o['对应货量审核状态']==='认可货量'?tonnes(c.w*1000):'0';o['总部审核人']=t.hqBy[mode==='卸车'?'un':'load']||'—';o['总部审核时间']=t.hqAt[mode==='卸车'?'un':'load']||'—'}return o}
+const columns={
+ '数据汇总':['分拨中心','任务号','运输线路','实际卸车货量(t)','实际装车货量(t)','允许重量(t)','任务累计已卸货量(t)','允许原因','其他原因说明','主管审核人','主管审核时间','卸车完成状态','卸车完成时间','封签发车状态','封签发车时间','卸车货量审核状态','认可卸车货量(t)','卸车货量审核人','卸车货量审核时间','装车货量审核状态','认可装车货量(t)','装车货量审核人','装车货量审核时间'],
+ '子单明细':['子单号','分拨中心','任务号','运输线路','交接单号','作业类型','寄件网点','寄件分拨','目的分拨','规定路由下一站','包装类型','出库网点','下一网点','下一分拨库区','扫描时间','操作人员','子单操作结算重量(kg)','作业记录状态','允许原因','其他原因说明','主管审核人','主管审核时间','对应货量审核状态','认可计入货量(kg)','总部审核人','总部审核时间'],
+ '主管审核':['分拨中心','任务号','运输线路','申请人','申请时间','主管审核状态','允许原因','其他原因说明','允许重量(t)','审核人','审核时间','任务累计已卸货量(t)','最新申请状态','最新已批准累计上限(t)','附件'],
+ '总部货量审核':['分拨中心','任务号','运输线路','实际卸车货量(t)','实际装车货量(t)','允许重量(t)','任务累计已卸货量(t)','允许原因','其他原因说明','主管审核人','主管审核时间','相关卸车交接单是否全部完成','相关装车交接单是否全部封签发车','卸车货量审核状态','认可卸车货量(t)','卸车货量审核人','卸车货量审核时间','装车货量审核状态','认可装车货量(t)','装车货量审核人','装车货量审核时间','附件','修改记录']};
+function getRows(){let rows=[];for(const t of state.tasks){if(tab==='主管审核'){for(const a of t.applications.toReversed())rows.push(row(t,'申请',null,a))}else if(tab==='总部货量审核'){if(t.applications.some(a=>a.status==='同意卸货')){let r=row(t,'任务');r['实际卸车货量(t)']=tonnes(sum(t,'un'));r['实际装车货量(t)']=tonnes(sum(t,'load'));r['认可卸车货量(t)']=money(t,'un');r['认可装车货量(t)']=money(t,'load');rows.push(r)}}else if(tab==='子单明细'){state.cargo.filter(c=>c.t===t.id).forEach(c=>{if(c.un)rows.push(row(t,'卸车',c));if(c.load)rows.push(row(t,'装车',c))})}else{if(sum(t,'un')||sum(t,'load'))rows.push(row(t,'任务'))}}
+ return rows.filter(r=>{const f=filters;const idkey=f.idType||'任务号';if(f.number&&!String(r[idkey]||'').includes(f.number))return false; if(f.site?.length&&!f.site.includes(r['分拨中心']))return false;if(f.route?.length&&!f.route.includes(r['运输线路']))return false;if(f.status?.length&&!f.status.includes(r[tab==='主管审核'?'主管审核状态':'卸车货量审核状态']))return false;if(f.status2?.length&&!f.status2.includes(r[tab==='主管审核'?'审核人':'装车货量审核状态']))return false;if(f.reason?.length&&!f.reason.includes(r['允许原因']))return false;if(f.type&&f.type!=='全部'&&r.kind!==f.type)return false;if(f.package&&!String(r['包装类型']||'').includes(f.package))return false;if(f.next?.length&&!f.next.includes(r['下一网点']))return false;return true})}
+function attachmentCell(r){const apps=r.app?[r.app]:r.task.applications;const ni=apps.reduce((n,a)=>n+(a.images||[]).length,0),nv=apps.reduce((n,a)=>n+(a.videos||[]).length,0);if(!ni&&!nv)return '<span class="muted">—</span>';return (ni?`<button class="link" onclick="attachments(${r.task.id},'${r.app?.id||''}','images')">▧ 图片(${ni})</button>`:'')+(nv?`<button class="link" onclick="attachments(${r.task.id},'${r.app?.id||''}','videos')">▷ 视频(${nv})</button>`:'')}
+function renderCell(r,c){if(c==='附件')return attachmentCell(r);if(c==='修改记录')return `<button class="link" onclick="logs(${r.task.id})">查看变更记录</button>`;if(c.includes('状态'))return badge(r[c]||'—');if(['允许原因','其他原因说明'].includes(c)&&r[c]&&r[c]!=='—')return `<span class="reason-text reason-hover" tabindex="0" data-full="${esc(r[c])}" title="${esc(r[c])}">${esc(r[c])}</span>`;return esc(r[c]??'—')}
+function attachments(id,aid,type){const t=task(id),apps=aid?t.applications.filter(a=>a.id===aid):t.applications;const files=apps.flatMap(a=>a[type]||[]);openModal(type==='videos'?'视频附件':'图片附件',type==='videos'?files.map(v=>`<div class="video-file"><video controls preload="metadata" src="${v.url}"></video><p>${esc(v.name)}</p></div>`).join('')||'<p>暂无视频</p>':imageHTML(files),null,true)}
+function renderTable(){refresh();const rows=getRows(),cs=columns[tab],single=['主管审核','总部货量审核'].includes(tab);selectedRow=-1;renderActions();requestAnimationFrame(syncScrollWidth);document.getElementById('data').innerHTML=`<thead><tr>${single?'<th class="col-checkbox">选择</th>':''}${cs.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr data-index="${i}" ${single?`onclick="chooseRow(${i},event)"`:''}>${single?`<td class="col-checkbox"><input class="row-check" type="checkbox" aria-label="选择 ${esc(r.task.no)} ${r.app?.created||''}" onclick="event.stopPropagation();toggleRow(${i},this.checked)"></td>`:''}${cs.map(c=>`<td ${['允许原因','其他原因说明'].includes(c)?'class="reason-cell"':''}>${renderCell(r,c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cs.length+(single?1:0)}" class="empty-cell">暂无符合条件的数据</td></tr>`}</tbody>`;
+
+ document.getElementById('totals').hidden=tab!=='数据汇总';
+ const ts=[...new Set(rows.map(r=>r.task.id))].map(task);document.getElementById('totals').innerHTML=`<span>任务数 <b>${ts.length}</b></span><span>实际卸车货量 <b>${tonnes(ts.reduce((a,t)=>a+sum(t,'un'),0))} t</b></span><span>实际装车货量 <b>${tonnes(ts.reduce((a,t)=>a+sum(t,'load'),0))} t</b></span><span>允许重量合计 <b>${tonnes(ts.reduce((a,t)=>a+(latestApproved(t)?.cap||0),0))} t</b></span>`;
+ document.getElementById('pagination').innerHTML=`<span>共 ${rows.length} 条</span><button class="page-btn disabled" disabled>‹</button><button class="page-btn active">1</button><button class="page-btn disabled" disabled>›</button><span>50条 / 页</span>`;
+}
+function toggleRow(i,checked){selectedRow=checked?i:-1;document.querySelectorAll('#data tbody tr').forEach((el,n)=>{el.classList.toggle('selected-row',n===selectedRow);const box=el.querySelector('.row-check');if(box)box.checked=n===selectedRow})}
+function chooseRow(i,e){if(e.target.closest('button')||e.target.closest('.reason-hover'))return;toggleRow(i,selectedRow!==i)}
+function renderActions(){let buttons=btn('导出','exportDialog()');if(tab==='主管审核')buttons+=btn('同意卸货',"rowAction('approve')",true)+btn('不同意卸货',"rowAction('reject')");if(tab==='总部货量审核')buttons+=btn('货量审核',"rowAction('hq')",true)+btn('交接单明细',"rowAction('cargo')");document.getElementById('table-actions').innerHTML=buttons}
+function rowAction(action){const r=getRows()[selectedRow];if(!r)return toast('请先点击选择一条数据');if(action==='approve')approve(r.task.id,r.app.id);if(action==='reject'){if(r.app.status!=='待审核')return toast('该申请已审核，请勿重复操作。');reject(r.task.id,r.app.id)}if(action==='detail')approvalDetail(r.task.id,r.app.id);if(action==='hq')hq(r.task.id);if(action==='cargo')details(r.task.id);if(action==='logs')logs(r.task.id)}
+function setTab(name){document.getElementById('x-scroll').scrollLeft=0;document.querySelector('.table-scroll').scrollLeft=0;tab=name;filters={};document.querySelectorAll('.content-tab').forEach(e=>e.classList.toggle('active',e.textContent===name));renderFilters();renderTable()}
+function openModal(title,body,foot='',wide=false){document.getElementById('modal-title').textContent=title;document.getElementById('modal-body').innerHTML=body;document.getElementById('modal-foot').innerHTML=foot||btn('关闭','closeModal()');document.querySelector('.proto-modal').classList.toggle('wide',wide);document.getElementById('mask').hidden=false;document.getElementById('modal-error').textContent=''}
+function closeModal(){document.getElementById('mask').hidden=true}
+function error(s){document.getElementById('modal-error').textContent=s}
+const formrow=(name,val)=>`<div class="proto-form-item"><label class="proto-form-label">${name}</label><div class="proto-form-control">${val}</div></div>`;
+function approvalInfo(t,a){return `<div class="proto-form-single approval-info">${[['分拨中心',t.site],['任务号',t.no],['运输线路',t.route],['申请人',a.who],['申请时间',a.created],['任务累计已卸货量',tonnes(sum(t,'un'))+' 吨']].map(([n,v])=>formrow(n,esc(v))).join('')}</div>`}
+function approve(id,aid){refresh();let t=task(id),a=t.applications.find(a=>a.id===aid);if(a.status!=='待审核'){toast('该申请已审核，请勿重复操作。');renderTable();return}modalTask=id;modalApp=aid;media=[];openModal('主管审核 · 同意卸货',approvalInfo(t,a)+`<div class="form-divider"></div><div class="proto-form-single">${formrow('<span class="req">*</span>允许原因',select('approveReason',reasons))}${formrow('其他原因说明','<textarea id="other-reason" class="proto-input" placeholder="可不填写" rows="2"></textarea>')}${formrow('<span class="req">*</span>允许重量（吨）',`<input class="proto-input" id="cap" type="number" min="0.1" max="99.9" step="0.1" placeholder="累计允许卸货总上限">`)}${formrow('<span class="req">*</span>图片',`<label class="upload">＋ 上传图片<input type="file" id="media-upload" accept="image/*" multiple hidden></label><div id="media-list"></div>`)}</div>`,btn('取消','closeModal()')+btn('确定','submitApproval()',true));document.getElementById('other-reason').closest('.proto-form-item').hidden=true}
+async function pickImages(files){for(const f of files){if(!f.type.startsWith('image/'))continue;const url=await new Promise(resolve=>{const reader=new FileReader;reader.onload=()=>resolve(reader.result);reader.readAsDataURL(f)});media.push({name:f.name,url});}document.getElementById('media-list').innerHTML=media.map(m=>`<img class="upload-thumb" src="${m.url}" alt="${esc(m.name)}">`).join('')}
+function submitApproval(){const reason=document.querySelector('[data-select="approveReason"]').dataset.value;const v=document.getElementById('cap').value;if(!reason)return error('请选择允许原因');if(!/^\d{1,2}(\.\d)?$/.test(v)||Number(v)<=0||Number(v)>99.9)return error('允许重量须为0.1～99.9吨，最多一位小数');if(!media.length)return error('请上传图片');const other=reason==='其他'?document.getElementById('other-reason').value:'';refresh();const t=task(modalTask),a=t.applications.find(a=>a.id===modalApp);if(a.status!=='待审核'){closeModal();approvalDetail(t.id,a.id);toast('该申请已审核，请勿重复操作。');renderTable();return}Object.assign(a,{status:'同意卸货',cap:Number(v),reason,other,images:media,by:'主管甲',at:now()});save();closeModal();renderTable();toast('审核成功，允许重量已更新')}
+function reject(id,aid){modalTask=id;modalApp=aid;openModal('不同意卸货','<p>确定不同意该申请卸货？审核后不可重复审核。</p>',btn('取消','closeModal()')+btn('确定','submitReject()',true))}
+function submitReject(){refresh();let a=task(modalTask).applications.find(a=>a.id===modalApp);if(a.status!=='待审核'){closeModal();renderTable();return toast('该申请已审核，请勿重复操作。')}Object.assign(a,{status:'不同意卸货',by:'主管甲',at:now()});save();closeModal();renderTable();toast('已审核：不同意卸货')}
+function approvalDetail(id,aid){refresh();const t=task(id),a=t.applications.find(a=>a.id===aid);openModal('主管审核详情',approvalInfo(t,a)+`<div class="proto-form-single">${[['审核状态',a.status],['允许原因',a.reason||'—'],['其他原因说明',a.other||'—'],['允许重量',a.cap==null?'—':a.cap+' 吨'],['审核人',a.by||'—'],['审核时间',a.at||'—']].map(([n,v])=>formrow(n,esc(v))).join('')}</div>`+imageHTML(a.images),null,true)}
+function imageHTML(images){return `<div class="media-grid">${images.map(m=>`<a href="${m.url}" target="_blank" rel="noopener"><img src="${m.url}" alt="${esc(m.name)}"><span>${esc(m.name)}</span></a>`).join('')||'<p class="muted">暂无图片</p>'}</div>`}
+function pictures(id){openModal('图片材料',imageHTML(task(id).applications.flatMap(a=>a.images||[])))}
+function history(id){const t=task(id);openModal('主管审核记录',`<p class="detail-task">${esc(t.site)}　${t.no}</p><table class="data-table"><thead><tr>${['申请时间','申请人','审核状态','允许原因','允许重量(t)','审核人','审核时间'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${t.applications.toReversed().map(a=>`<tr><td>${a.created}</td><td>${a.who}</td><td>${badge(a.status)}</td><td title="${esc(a.reason)}">${esc(a.reason||'—')}</td><td>${a.cap??'—'}</td><td>${a.by||'—'}</td><td>${a.at||'—'}</td><td><button class="link" onclick="approvalDetail(${id},'${a.id}')">详情</button></td></tr>`).join('')||'<tr><td colspan="8">暂无申请</td></tr>'}</tbody></table>`,null,true)}
+function details(id,kind=''){const t=task(id),cs=['子单号','交接单号','作业类型','子单操作结算重量(kg)','扫描时间','操作人员','对应货量审核状态'];let rows=[];state.cargo.filter(c=>c.t===id).forEach(c=>{if(c.un&&kind!=='装车')rows.push(row(t,'卸车',c));if(c.load&&kind!=='卸车')rows.push(row(t,'装车',c))});openModal('子单明细',`<p class="detail-task">${esc(t.site)}　${t.no}</p><table class="data-table"><thead><tr>${cs.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr data-index="${i}" onclick="chooseRow(${i},event)">${cs.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="7">暂无实际作业</td></tr>'}</tbody></table>`,null,true)}
+function hq(id){refresh();modalTask=id;const t=task(id);openModal('总部货量审核',`<p class="detail-task">${esc(t.site)}　${t.no}</p><div class="audit-choice"><label><input type="checkbox" id="hq-un" ${t.unDone?'checked':''}> 卸车货量 <b>${tonnes(sum(t,'un'))} t</b></label><span>${t.unDone?'相关交接单全部卸车完成':'有交接单尚未卸车完成'}</span><label><input type="checkbox" id="hq-load" ${t.loadDone?'checked':''}> 装车货量 <b>${tonnes(sum(t,'load'))} t</b></label><span>${t.loadDone?'相关交接单全部封签发车':'有交接单尚未封签发车'}</span></div><div class="proto-form-single">${formrow('审核结果',select('hqResult',['认可货量','不认可货量']))}${formrow('修改原因','<textarea id="hq-note" class="proto-input" placeholder="填写修改原因（可选）"></textarea>')}</div>`,btn('取消','closeModal()')+btn('确定','submitHQ()',true))}
+function submitHQ(){let types=[];if(document.getElementById('hq-un').checked)types.push('un');if(document.getElementById('hq-load').checked)types.push('load');if(!types.length)return error('请至少选择一种审核货量');let result=document.querySelector('[data-select="hqResult"]').dataset.value;if(!result)return error('请选择审核结果');refresh();const t=task(modalTask),fails=types.filter(k=>k==='un'?!t.unDone:!t.loadDone);if(fails.length)return error(fails.map(k=>k==='un'?`卸车货量：${unNo(t)} 尚未卸车完成`:`装车货量：${loadNo(t)} 尚未封签发车`).join('；')+'。本次未提交任何审核结果。');
+ if(types.some(k=>t.hq[k]==='不认可货量'&&result==='认可货量'))return error('不认可改为认可的处理待确认，本次不提交。');const note=document.getElementById('hq-note').value;for(const k of types){if(t.hq[k]!==result){t.logs.push({type:k==='un'?'卸车货量':'装车货量',before:t.hq[k],after:result,by:'总部审核员甲',at:now(),note});t.hq[k]=result;t.hqBy[k]='总部审核员甲';t.hqAt[k]=now()}}save();closeModal();renderTable();toast('货量审核已保存')}
+function logs(id){let arr=task(id).logs;openModal('货量审核修改记录',`<table class="data-table"><thead><tr>${['货量类型','修改前结果','修改后结果','修改人','修改时间','修改原因'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${arr.map(a=>`<tr>${['type','before','after','by','at','note'].map(k=>`<td>${esc(a[k]||'—')}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">暂无修改记录</td></tr>'}</tbody></table>`,null,true)}
+function textDetail(el){openModal('原因详情',`<p class="long-text">${esc(el.dataset.full)}</p>`)}
+function exportDialog(){openModal('导出',`<p class="detail-task">${tab} · 当前查询结果 ${getRows().length} 条</p><label class="export-choice"><input type="checkbox" id="export-images"> 导出图片</label><label class="export-choice muted"><input type="checkbox" disabled> 导出视频 <span>视频能力待确认</span></label>`,btn('取消','closeModal()')+btn('确定导出','doExport()',true))}
+function download(content,name,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function doExport(){const rows=getRows(),cs=columns[tab].filter(c=>c!=='操作');if(!rows.length)return error('当前查询无可导出数据');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('\ufeff'+[cs.map(q).join(','),...rows.map(r=>cs.map(c=>q(r[c])).join(','))].join('\r\n'),'经停货卸车报表-'+tab+'.csv','text/csv;charset=utf-8');if(document.getElementById('export-images').checked){const ids=[...new Set(rows.map(r=>r.task.id))];let count=0;for(const id of ids){for(const m of task(id).applications.flatMap(a=>a.images||[])){const a=document.createElement('a');a.href=m.url;a.download=task(id).no+'-'+m.name;a.click();count++}}toast(count?'数据及关联图片已导出':'数据已导出，当前记录无图片')}else toast('数据已导出');closeModal()}
+document.addEventListener('click',e=>{const sel=e.target.closest('[data-select]');document.querySelectorAll('[data-select].open').forEach(x=>{if(x!==sel)x.classList.remove('open')});if(!sel)return;captureInputs();const id=sel.dataset.select,multi=sel.dataset.multi==='true';let v=multi?(filters[id]||[]):sel.dataset.value;let option=e.target.closest('[data-value]');if(e.target.closest('.clear-x')){v=[]}else if(e.target.closest('[data-remove]')){v=v.filter(x=>x!==e.target.closest('[data-remove]').dataset.remove)}else if(option){if(multi)v=v.includes(option.dataset.value)?v.filter(x=>x!==option.dataset.value):[...v,option.dataset.value];else{v=option.dataset.value;sel.dataset.value=v;sel.querySelector('.sel-value').textContent=v;sel.classList.remove('open')}}else{sel.classList.toggle('open');return}if(['approveReason','hqResult'].includes(id)){if(id==='approveReason')document.getElementById('other-reason').closest('.proto-form-item').hidden=v!=='其他';return}filters[id]=v;if(multi){captureInputs();renderFilters();document.querySelector(`[data-select="${id}"]`)?.classList.add('open')}});
+document.addEventListener('change',e=>{if(e.target.id==='media-upload')pickImages(e.target.files)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.id==='q-number')search()});
+window.addEventListener('storage',()=>renderTable());
+document.getElementById('sidebarToggle').onclick=()=>document.getElementById('layout').classList.toggle('sidebar-collapsed');document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeModal()};
+
+function syncScrollWidth(){const table=document.getElementById('data'),sc=document.querySelector('.table-scroll'),rail=document.getElementById('x-scroll'),handle=document.getElementById('x-handle');rail.hidden=table.scrollWidth<=sc.clientWidth+1;const width=Math.max(36,rail.clientWidth*sc.clientWidth/table.scrollWidth);handle.style.width=width+'px';const max=Math.max(1,sc.scrollWidth-sc.clientWidth);handle.style.left=(rail.clientWidth-width)*sc.scrollLeft/max+'px';rail.setAttribute('aria-valuenow',Math.round(sc.scrollLeft));rail.setAttribute('aria-valuemax',sc.scrollWidth-sc.clientWidth)}
+const tableScroll=document.querySelector('.table-scroll'),bottomScroll=document.getElementById('x-scroll'),scrollHandle=document.getElementById('x-handle');
+bottomScroll.setAttribute('role','scrollbar');bottomScroll.setAttribute('aria-orientation','horizontal');bottomScroll.setAttribute('aria-controls','data');bottomScroll.setAttribute('aria-valuemin','0');
+tableScroll.addEventListener('scroll',syncScrollWidth);
+let drag=null;
+bottomScroll.addEventListener('pointerdown',e=>{const width=scrollHandle.offsetWidth,travel=bottomScroll.clientWidth-width,max=tableScroll.scrollWidth-tableScroll.clientWidth;if(e.target!==scrollHandle){const rect=bottomScroll.getBoundingClientRect();tableScroll.scrollLeft=Math.max(0,Math.min(travel,e.clientX-rect.left-width/2))/travel*max;syncScrollWidth()}drag={x:e.clientX,start:tableScroll.scrollLeft,travel,max};bottomScroll.setPointerCapture(e.pointerId);e.preventDefault()});
+bottomScroll.addEventListener('pointermove',e=>{if(drag)tableScroll.scrollLeft=drag.start+(e.clientX-drag.x)/drag.travel*drag.max});
+bottomScroll.addEventListener('pointerup',()=>drag=null);bottomScroll.addEventListener('pointercancel',()=>drag=null);
+bottomScroll.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();tableScroll.scrollLeft=e.key==='Home'?0:e.key==='End'?tableScroll.scrollWidth:tableScroll.scrollLeft+(e.key==='ArrowRight'?160:-160)}});
+bottomScroll.addEventListener('wheel',e=>{e.preventDefault();tableScroll.scrollLeft+=e.deltaX||e.deltaY},{passive:false});
+window.addEventListener('resize',syncScrollWidth);new ResizeObserver(syncScrollWidth).observe(tableScroll);
+
+const reasonTip=document.createElement('div');reasonTip.className='reason-tooltip';reasonTip.setAttribute('role','tooltip');document.body.appendChild(reasonTip);
+function showReason(el){reasonTip.textContent=el.dataset.full;reasonTip.classList.add('visible');const r=el.getBoundingClientRect();reasonTip.style.left=Math.max(8,Math.min(r.left,innerWidth-450))+'px';reasonTip.style.top=(r.bottom+8+reasonTip.offsetHeight<innerHeight?r.bottom+8:r.top-reasonTip.offsetHeight-8)+'px'}
+document.addEventListener('pointerover',e=>{const el=e.target.closest('.reason-hover');if(el)showReason(el)});document.addEventListener('pointerout',e=>{if(e.target.closest('.reason-hover'))reasonTip.classList.remove('visible')});document.addEventListener('focusin',e=>{if(e.target.matches('.reason-hover'))showReason(e.target)});document.addEventListener('focusout',()=>reasonTip.classList.remove('visible'));document.querySelector('.table-scroll').addEventListener('scroll',()=>reasonTip.classList.remove('visible'));
+document.getElementById('contentTabs').innerHTML=tabs.map((t,i)=>`<button class="content-tab ${i===0?'active':''}" onclick="setTab('${t}')">${t}</button>`).join('');renderFilters();renderTable();
+</script></body></html>
