@@ -1165,7 +1165,7 @@
     const isMeasure = queryMode.value === 'measure';
     layout.classList.toggle('is-measure', isMeasure);
     layout.classList.toggle('has-measure-task', isMeasure && hasMeasureTaskFromMaintain);
-    document.querySelectorAll('th.th-group[data-formal-span]').forEach(sumGroup => {
+    document.querySelectorAll('th[data-formal-span]').forEach(sumGroup => {
       sumGroup.colSpan = isMeasure
         ? Number(sumGroup.dataset.measureSpan || 3)
         : Number(sumGroup.dataset.formalSpan || 2);
@@ -1647,7 +1647,10 @@
         const tip = sampleTip(seed, h == null ? 3 : h, ti, vol);
         html += volTd(vol, h);
         if (biz.isMove) html += volTd(sampleTray(seed, h == null ? 99 : h, ti), h);
-        html += tipTd(tip.formal, tip.measure, h);
+        const hourAttrs = h == null ? '' : (' hour-col" data-hour="' + h);
+        html += '<td class="cell-amt formal-only' + hourAttrs + '">' + tip.formal + '</td>';
+        html += '<td class="cell-amt measure-col' + hourAttrs + '">' + tip.formal + '</td>';
+        html += '<td class="cell-amt measure-col cell-after' + hourAttrs + '">' + tip.measure + '</td>';
       });
       return html;
     }
@@ -1686,25 +1689,29 @@
   function renderSplitTable(id, biz, dim) {
     const types = biz.types;
     const perType = biz.isMove ? 3 : 2;
+    const measurePerType = perType + 1;
     const groupSpan = types.length * perType;
+    const measureGroupSpan = types.length * measurePerType;
+    const groupSpans = ' data-formal-span="' + groupSpan + '" data-measure-span="' + measureGroupSpan + '"';
+    const typeSpans = ' data-formal-span="' + perType + '" data-measure-span="' + measurePerType + '"';
     const rows = dim === 'person' ? biz.people : FENBO_ROWS;
     const baseCols = dim === 'person'
       ? '<th rowspan="3">分拨中心</th><th rowspan="3">员工姓名</th><th rowspan="3">人事工号</th><th rowspan="3">岗位</th>'
       : '<th rowspan="3">分拨中心</th>';
 
     let r1 = '<tr>' + baseCols +
-      '<th class="th-group th-pair" colspan="' + groupSpan + '">汇总</th>';
+      '<th class="th-group th-pair" colspan="' + groupSpan + '"' + groupSpans + '>汇总</th>';
     BIZ_HOURS.forEach(h => {
-      r1 += '<th class="th-group hour-col" data-hour="' + h + '" colspan="' + groupSpan + '">' + h + '点</th>';
+      r1 += '<th class="th-group hour-col" data-hour="' + h + '" colspan="' + groupSpan + '"' + groupSpans + '>' + h + '点</th>';
     });
     r1 += '</tr>';
 
     let r2 = '<tr>';
     // summary types
-    types.forEach(t => { r2 += '<th class="th-type" colspan="' + perType + '">' + t + '</th>'; });
+    types.forEach(t => { r2 += '<th class="th-type" colspan="' + perType + '"' + typeSpans + '>' + t + '</th>'; });
     BIZ_HOURS.forEach(h => {
       types.forEach(t => {
-        r2 += '<th class="th-type hour-col" data-hour="' + h + '" colspan="' + perType + '">' + t + '</th>';
+        r2 += '<th class="th-type hour-col" data-hour="' + h + '" colspan="' + perType + '"' + typeSpans + '>' + t + '</th>';
       });
     });
     r2 += '</tr>';
@@ -1713,15 +1720,12 @@
     function subHeads2(hour) {
       let s = '';
       types.forEach(() => {
-        if (hour == null) {
-          s += '<th class="th-sub">货量</th>';
-          if (biz.isMove) s += '<th class="th-sub">托数</th>';
-          s += '<th class="th-sub">提成</th>';
-        } else {
-          s += '<th class="th-sub hour-col" data-hour="' + hour + '">货量</th>';
-          if (biz.isMove) s += '<th class="th-sub hour-col" data-hour="' + hour + '">托数</th>';
-          s += '<th class="th-sub hour-col" data-hour="' + hour + '">提成</th>';
-        }
+        const hourAttrs = hour == null ? '' : (' hour-col" data-hour="' + hour);
+        s += '<th class="th-sub' + hourAttrs + '">货量</th>';
+        if (biz.isMove) s += '<th class="th-sub' + hourAttrs + '">托数</th>';
+        s += '<th class="th-sub formal-only' + hourAttrs + '">提成</th>';
+        s += '<th class="th-sub measure-col' + hourAttrs + '">现行提成</th>';
+        s += '<th class="th-sub measure-col' + hourAttrs + '">测算提成</th>';
       });
       return s;
     }
