@@ -8128,8 +8128,7 @@
           th.textContent = '班次时间';
           heads[0].insertBefore(th, heads[0].cells[fixed]);
         }
-        const summaryHeader = heads[0].querySelector('.th-group');
-        let anchor = dim === 'person' ? heads[0].querySelector('.shift-time') : summaryHeader;
+        let anchor = dim === 'person' ? heads[0].querySelector('.shift-time') : heads[0].cells[fixed - 1];
         ['班次内货量合计', '班次外货量合计'].forEach(function (label) {
           const th = document.createElement('th');
           th.className = 'formal-only th-group';
@@ -8140,11 +8139,6 @@
         });
         const firstSummaryLeaf = heads[depth - 1].cells[0];
         const firstSummaryType = split ? heads[1].cells[0] : null;
-        const summaryLeafWidth = summaryWidth;
-        const lastSummaryLeaf = heads[depth - 1].cells[summaryLeafWidth - 1];
-        let leafAnchor = lastSummaryLeaf;
-        const typeAnchor = split ? heads[1].cells[biz.types.length - 1] : null;
-        let nextTypeAnchor = typeAnchor;
         ['inside', 'outside'].forEach(function () {
           types.forEach(function (type) {
             if (split) {
@@ -8152,17 +8146,13 @@
               typeHead.className = 'formal-only th-type';
               typeHead.textContent = type;
               typeHead.colSpan = 2;
-              if (dim === 'person') heads[1].insertBefore(typeHead, firstSummaryType);
-              else nextTypeAnchor.after(typeHead);
-              nextTypeAnchor = typeHead;
+              heads[1].insertBefore(typeHead, firstSummaryType);
             }
             ['货量', '提成'].forEach(function (label) {
               const leaf = document.createElement('th');
               leaf.className = 'formal-only th-sub';
               leaf.textContent = label;
-              if (dim === 'person') heads[depth - 1].insertBefore(leaf, firstSummaryLeaf);
-              else leafAnchor.after(leaf);
-              leafAnchor = leaf;
+              heads[depth - 1].insertBefore(leaf, firstSummaryLeaf);
             });
           });
         });
@@ -8170,7 +8160,6 @@
         Array.from(table.tBodies[0].rows).forEach(function (tr, rowIndex) {
           const record = records[rowIndex];
           const cells = Array.from(tr.cells);
-          const summaryEnd = cells[fixed + summaryWidth - 1];
           // 正式查询样例的汇总货量与班次内外合计一致；测算保留原样例。
           record.totals.forEach(function (value, i) {
             const cell = cells[fixed + (split ? i * perType : 0)];
@@ -8179,7 +8168,7 @@
           record.totalTips.forEach(function (value, i) {
             cells[fixed + (split ? i * perType : 0) + (biz.isMove ? 2 : 1)].textContent = value.toFixed(4);
           });
-          let dataAnchor = dim === 'person' ? cells[fixed - 1] : summaryEnd;
+          let dataAnchor = cells[fixed - 1];
           ['inside', 'outside'].forEach(function (key) {
             record[key].forEach(function (value, typeIndex) {
               const td = document.createElement('td');
