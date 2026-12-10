@@ -470,6 +470,7 @@
     .page-panel.active { display: flex; flex-direction: column; min-height: 0; }
     .page-panel .content-card { flex: 1; min-height: 0; overflow: hidden; }
     .menu-item[data-page] { cursor: pointer; }
+    .data-table td.shift-volume-cell { background:#f6ffed; color:#237804; }
     td > span.formal-only { display:inline; }
     td > span.measure-col { display:none; }
     .layout.is-measure td > span.formal-only { display:none; }
@@ -8106,6 +8107,25 @@
   }
 };
 
+  // 按样例班次的实际日期，与当日15点至次日15点前的小时列取交集。
+  function displayedShiftHours(shiftText) {
+    const hours = new Set();
+    shiftText.split(/<br\s*\/?>/i).forEach(function (part) {
+      const times = Array.from(part.matchAll(/(次日\s*)?(\d{1,2}):(\d{2})/g));
+      if (times.length !== 2) return;
+      const minutes = function (time) {
+        return (time[1] ? 1440 : 0) + Number(time[2]) * 60 + Number(time[3]);
+      };
+      const start = Math.floor(minutes(times[0]) / 60);
+      let end = Math.ceil(minutes(times[1]) / 60);
+      if (end < start) end += 24;
+      for (let hour = Math.max(15, start); hour < Math.min(39, end); hour++) {
+        hours.add(hour % 24);
+      }
+    });
+    return hours;
+  }
+
   function addShiftColumns() {
     const bizKey = getActiveBizKey();
     ['person', 'fenbo'].forEach(function (dim) {
@@ -8159,6 +8179,7 @@
         const records = SHIFT_DISPLAY_ROWS[bizKey][dim + grain];
         Array.from(table.tBodies[0].rows).forEach(function (tr, rowIndex) {
           const record = records[rowIndex];
+          const markedHours = dim === 'person' ? displayedShiftHours(record.shift) : new Set();
           const cells = Array.from(tr.cells);
           // 正式查询样例的汇总货量与班次内外合计一致；测算保留原样例。
           record.totals.forEach(function (value, i) {
@@ -8184,6 +8205,7 @@
           });
           const hourCells = cells.slice(fixed + summaryWidth);
           hourCells.forEach(function (cell, i) {
+            cell.dataset.inShift = String(markedHours.has(Number(cell.dataset.hour)));
             const stride = split ? biz.types.length * perType : perType;
             const offset = biz.isMove ? 2 : 1;
             if (i % perType === offset) {
@@ -8218,6 +8240,9 @@
     const single = document.getElementById('reportDateStart').value === document.getElementById('reportDateEnd').value;
     document.querySelectorAll('[data-shift-text]').forEach(function (cell) {
       cell.innerHTML = single ? cell.dataset.shiftText : '';
+    });
+    document.querySelectorAll('[data-in-shift]').forEach(function (cell) {
+      cell.classList.toggle('shift-volume-cell', single && queryMode.value === 'formal' && cell.dataset.inShift === 'true');
     });
   }
 
