@@ -470,6 +470,20 @@
     .page-panel.active { display: flex; flex-direction: column; min-height: 0; }
     .page-panel .content-card { flex: 1; min-height: 0; overflow: hidden; }
     .menu-item[data-page] { cursor: pointer; }
+    /* 正式查询按查询内容切换列，测算结果保留原有展示。 */
+    .layout:not(.is-measure) .summary-col { display:none !important; }
+    .layout:not(.is-measure).content-hours .shift-col,
+    .layout:not(.is-measure).content-shift .hour-col,
+    .layout:not(.is-measure).content-shift #hourFilterItem { display:none !important; }
+    #queryContent { position:relative; display:flex; align-items:center; min-height:32px; width:100%; padding:0 24px 0 11px; border:1px solid #d9d9d9; border-radius:4px; background:#fff; cursor:pointer; }
+    #queryContent:hover, #queryContent:focus { border-color:var(--primary); outline:0; }
+    #queryContent .single-value { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #queryContent .arrow { position:absolute; right:11px; top:50%; transform:translateY(-50%); border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid #999; }
+    #queryContent .proto-dropdown { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; padding:4px 0; background:#fff; border-radius:4px; box-shadow:0 2px 8px rgba(0,0,0,.15); display:none; }
+    #queryContent.is-open .proto-dropdown { display:block; }
+    #queryContent .proto-option { padding:6px 12px; }
+    #queryContent .proto-option:hover { background:#e6f7ff; }
+    #queryContent .proto-option.is-selected { background:#fafafa; font-weight:500; }
     .data-table td.shift-volume-cell { background:#f6ffed; color:#237804; }
     td > span.formal-only { display:inline; }
     td > span.measure-col { display:none; }
@@ -587,6 +601,19 @@
                   </div>
                 </div>
               </div>
+              <div class="filter-item formal-filter">
+                <span class="filter-label" title="查询内容">查询内容</span>
+                <div class="filter-control-wrap">
+                  <div class="proto-select has-value" id="queryContent" data-value="all" role="combobox" tabindex="0" aria-label="查询内容" aria-expanded="false" aria-controls="queryContentOptions" aria-haspopup="listbox">
+                    <span class="single-value">全部</span><span class="arrow"></span>
+                    <div class="proto-dropdown" id="queryContentOptions" role="listbox">
+                      <div class="proto-option is-selected" role="option" aria-selected="true" data-value="all">全部</div>
+                      <div class="proto-option" role="option" aria-selected="false" data-value="shift">班次统计</div>
+                      <div class="proto-option" role="option" aria-selected="false" data-value="hours">小时段统计</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div class="filter-item" style="grid-column: 1 / -1;" id="hourFilterItem">
                 <span class="filter-label">显示小时段</span>
                 <div class="filter-control-wrap">
@@ -671,7 +698,7 @@
           </div>
 
           <section class="action-bar">
-            <button class="btn-action" type="button">导出</button>
+            <button class="btn-action" type="button" id="btnReportExport">导出</button>
             <button class="btn-action measure-only" type="button" id="btnBackMaintain">返回维护</button>
           </section>
 
@@ -8141,9 +8168,12 @@
         const types = split ? biz.types : ['货量'];
         const summaryWidth = split ? biz.types.length * perType : perType;
         const heads = table.tHead.rows;
+        heads[0].cells[fixed].classList.add('summary-col');
+        if (split) Array.from(heads[1].cells).slice(0, biz.types.length).forEach(function (cell) { cell.classList.add('summary-col'); });
+        Array.from(heads[depth - 1].cells).slice(0, summaryWidth).forEach(function (cell) { cell.classList.add('summary-col'); });
         if (dim === 'person') {
           const th = document.createElement('th');
-          th.className = 'formal-only shift-time';
+          th.className = 'formal-only shift-time shift-col';
           th.rowSpan = depth;
           th.textContent = '班次时间';
           heads[0].insertBefore(th, heads[0].cells[fixed]);
@@ -8151,7 +8181,7 @@
         let anchor = dim === 'person' ? heads[0].querySelector('.shift-time') : heads[0].cells[fixed - 1];
         ['班次内货量合计', '班次外货量合计'].forEach(function (label) {
           const th = document.createElement('th');
-          th.className = 'formal-only th-group';
+          th.className = 'formal-only th-group shift-col';
           th.colSpan = types.length * 2;
           th.textContent = label;
           anchor.after(th);
@@ -8163,14 +8193,14 @@
           types.forEach(function (type) {
             if (split) {
               const typeHead = document.createElement('th');
-              typeHead.className = 'formal-only th-type';
+              typeHead.className = 'formal-only th-type shift-col';
               typeHead.textContent = type;
               typeHead.colSpan = 2;
               heads[1].insertBefore(typeHead, firstSummaryType);
             }
             ['货量', '提成'].forEach(function (label) {
               const leaf = document.createElement('th');
-              leaf.className = 'formal-only th-sub';
+              leaf.className = 'formal-only th-sub shift-col';
               leaf.textContent = label;
               heads[depth - 1].insertBefore(leaf, firstSummaryLeaf);
             });
@@ -8181,6 +8211,7 @@
           const record = records[rowIndex];
           const markedHours = dim === 'person' ? displayedShiftHours(record.shift) : new Set();
           const cells = Array.from(tr.cells);
+          cells.slice(fixed, fixed + summaryWidth).forEach(function (cell) { cell.classList.add('summary-col'); });
           // 正式查询样例的汇总货量与班次内外合计一致；测算保留原样例。
           record.totals.forEach(function (value, i) {
             const cell = cells[fixed + (split ? i * perType : 0)];
@@ -8193,11 +8224,11 @@
           ['inside', 'outside'].forEach(function (key) {
             record[key].forEach(function (value, typeIndex) {
               const td = document.createElement('td');
-              td.className = 'formal-only';
+              td.className = 'formal-only shift-col';
               td.textContent = value.toFixed(2);
               dataAnchor.after(td);
               const tip = document.createElement('td');
-              tip.className = 'formal-only cell-amt';
+              tip.className = 'formal-only cell-amt shift-col';
               tip.textContent = record[key + 'Tips'][typeIndex].toFixed(4);
               td.after(tip);
               dataAnchor = tip;
@@ -8225,7 +8256,7 @@
           });
           if (dim === 'person') {
             const td = document.createElement('td');
-            td.className = 'formal-only shift-time';
+            td.className = 'formal-only shift-time shift-col';
             td.dataset.shiftText = record.shift;
             cells[fixed - 1].after(td);
 
@@ -8236,7 +8267,63 @@
     syncShiftDisplay();
   }
 
+  function syncQueryContent() {
+    const content = document.getElementById('queryContent').dataset.value;
+    layout.classList.toggle('content-shift', content === 'shift');
+    layout.classList.toggle('content-hours', content === 'hours');
+  }
+
+  function setQueryContent(value) {
+    const control = document.getElementById('queryContent');
+    const option = control.querySelector('[role="option"][data-value="' + value + '"]');
+    control.dataset.value = value;
+    control.querySelector('.single-value').textContent = option.textContent;
+    control.querySelectorAll('[role="option"]').forEach(function (item) {
+      const selected = item === option;
+      item.classList.toggle('is-selected', selected);
+      item.setAttribute('aria-selected', String(selected));
+    });
+    control.classList.remove('is-open');
+    control.setAttribute('aria-expanded', 'false');
+    syncQueryContent();
+  }
+
+  const contentControl = document.getElementById('queryContent');
+  contentControl.addEventListener('click', function (event) {
+    const option = event.target.closest('[role="option"]');
+    if (option) { setQueryContent(option.dataset.value); return; }
+    const open = contentControl.classList.toggle('is-open');
+    contentControl.setAttribute('aria-expanded', String(open));
+  });
+  contentControl.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') { setQueryContent(contentControl.dataset.value); return; }
+    if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      const values = ['all', 'shift', 'hours'];
+      const next = (values.indexOf(contentControl.dataset.value) + (event.key === 'ArrowDown' ? 1 : 2)) % 3;
+      setQueryContent(values[next]);
+    }
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); contentControl.click(); }
+  });
+  document.addEventListener('click', function (event) {
+    if (!contentControl.contains(event.target)) {
+      contentControl.classList.remove('is-open');
+      contentControl.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.getElementById('btnReportExport').addEventListener('click', function () {
+    const content = contentControl.dataset.value;
+    const person = layout.classList.contains('dim-person');
+    const base = person ? '分拨中心、员工姓名、人事工号、岗位' : '分拨中心';
+    if (queryMode.value === 'measure') { alert('导出任务已提交'); return; }
+    const parts = [];
+    if (content !== 'hours') parts.push((person ? '班次时间、' : '') + '班次内货量合计、班次外货量合计');
+    if (content !== 'shift') parts.push('当前显示的小时段货量、提成' + (BIZ_TABS[getActiveBizKey()].isMove ? '、托数' : ''));
+    alert('导出任务已提交\n导出内容：' + base + '、' + parts.join('、'));
+  });
+
   function syncShiftDisplay() {
+    syncQueryContent();
     const single = document.getElementById('reportDateStart').value === document.getElementById('reportDateEnd').value;
     document.querySelectorAll('[data-shift-text]').forEach(function (cell) {
       cell.innerHTML = single ? cell.dataset.shiftText : '';
@@ -8251,6 +8338,7 @@
     alert('查询完成');
   });
   document.getElementById('btnReset').addEventListener('click', function () {
+    setQueryContent('all');
     document.querySelectorAll('#pageReport .formal-filter input').forEach(function (input) {
       input.value = input.defaultValue;
     });
