@@ -470,7 +470,6 @@
     .page-panel.active { display: flex; flex-direction: column; min-height: 0; }
     .page-panel .content-card { flex: 1; min-height: 0; overflow: hidden; }
     .menu-item[data-page] { cursor: pointer; }
-    .data-table td.shift-volume-cell { background:#f6ffed; color:#237804; }
     td > span.formal-only { display:inline; }
     td > span.measure-col { display:none; }
     .layout.is-measure td > span.formal-only { display:none; }
@@ -8130,7 +8129,7 @@
           heads[0].insertBefore(th, heads[0].cells[fixed]);
         }
         const summaryHeader = heads[0].querySelector('.th-group');
-        let anchor = summaryHeader;
+        let anchor = dim === 'person' ? heads[0].querySelector('.shift-time') : summaryHeader;
         ['班次内货量合计', '班次外货量合计'].forEach(function (label) {
           const th = document.createElement('th');
           th.className = 'formal-only th-group';
@@ -8139,6 +8138,8 @@
           anchor.after(th);
           anchor = th;
         });
+        const firstSummaryLeaf = heads[depth - 1].cells[0];
+        const firstSummaryType = split ? heads[1].cells[0] : null;
         const summaryLeafWidth = summaryWidth;
         const lastSummaryLeaf = heads[depth - 1].cells[summaryLeafWidth - 1];
         let leafAnchor = lastSummaryLeaf;
@@ -8151,14 +8152,16 @@
               typeHead.className = 'formal-only th-type';
               typeHead.textContent = type;
               typeHead.colSpan = 2;
-              nextTypeAnchor.after(typeHead);
+              if (dim === 'person') heads[1].insertBefore(typeHead, firstSummaryType);
+              else nextTypeAnchor.after(typeHead);
               nextTypeAnchor = typeHead;
             }
             ['货量', '提成'].forEach(function (label) {
               const leaf = document.createElement('th');
               leaf.className = 'formal-only th-sub';
               leaf.textContent = label;
-              leafAnchor.after(leaf);
+              if (dim === 'person') heads[depth - 1].insertBefore(leaf, firstSummaryLeaf);
+              else leafAnchor.after(leaf);
               leafAnchor = leaf;
             });
           });
@@ -8176,7 +8179,7 @@
           record.totalTips.forEach(function (value, i) {
             cells[fixed + (split ? i * perType : 0) + (biz.isMove ? 2 : 1)].textContent = value.toFixed(4);
           });
-          let dataAnchor = summaryEnd;
+          let dataAnchor = dim === 'person' ? cells[fixed - 1] : summaryEnd;
           ['inside', 'outside'].forEach(function (key) {
             record[key].forEach(function (value, typeIndex) {
               const td = document.createElement('td');
@@ -8192,7 +8195,6 @@
           });
           const hourCells = cells.slice(fixed + summaryWidth);
           hourCells.forEach(function (cell, i) {
-            cell.dataset.inShift = String(dim === 'person' && record.hours.includes(Number(cell.dataset.hour)));
             const stride = split ? biz.types.length * perType : perType;
             const offset = biz.isMove ? 2 : 1;
             if (i % perType === offset) {
@@ -8227,9 +8229,6 @@
     const single = document.getElementById('reportDateStart').value === document.getElementById('reportDateEnd').value;
     document.querySelectorAll('[data-shift-text]').forEach(function (cell) {
       cell.innerHTML = single ? cell.dataset.shiftText : '';
-    });
-    document.querySelectorAll('[data-in-shift]').forEach(function (cell) {
-      cell.classList.toggle('shift-volume-cell', single && queryMode.value === 'formal' && cell.dataset.inShift === 'true');
     });
   }
 
