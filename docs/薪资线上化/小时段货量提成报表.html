@@ -471,7 +471,7 @@
     .page-panel .content-card { flex: 1; min-height: 0; overflow: hidden; }
     .menu-item[data-page] { cursor: pointer; }
     /* 正式查询按查询内容切换列，测算结果保留原有展示。 */
-    .layout:not(.is-measure) .summary-col { display:none !important; }
+    .layout:not(.is-measure).content-shift .summary-col { display:none !important; }
     .layout:not(.is-measure).content-hours .shift-col,
     .layout:not(.is-measure).content-shift .hour-col,
     .layout:not(.is-measure).content-shift #hourFilterItem { display:none !important; }
@@ -8318,7 +8318,7 @@
     if (queryMode.value === 'measure') { alert('导出任务已提交'); return; }
     const parts = [];
     if (content !== 'hours') parts.push((person ? '班次时间、' : '') + '班次内货量合计、班次外货量合计');
-    if (content !== 'shift') parts.push('当前显示的小时段货量、提成' + (BIZ_TABS[getActiveBizKey()].isMove ? '、托数' : ''));
+    if (content !== 'shift') parts.push('汇总、当前显示的小时段货量、提成' + (BIZ_TABS[getActiveBizKey()].isMove ? '、托数' : ''));
     alert('导出任务已提交\n导出内容：' + base + '、' + parts.join('、'));
   });
 
