@@ -218,6 +218,238 @@
       background: rgba(0,0,0,.75); color: #fff; padding: 8px 16px; border-radius: 4px; z-index: 3000; font-size: 13px;
     }
     .toast.show { display: block; }
+    .proto-select {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      width: 100%;
+      padding: 0 24px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .proto-select:hover { border-color: var(--primary-hover); }
+    .proto-select.is-open,
+    .proto-select:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+    .proto-select.is-disabled {
+      background: #f5f5f5;
+      cursor: not-allowed;
+      color: var(--text-disabled);
+    }
+    .proto-select.is-disabled:hover { border-color: var(--border); }
+    .proto-select .placeholder {
+      color: #bfbfbf;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .proto-select .single-value {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .proto-select .arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-select.is-open .arrow {
+      border-top: 0;
+      border-bottom: 5px solid var(--text-secondary);
+    }
+    /* 一键清空：仅多选；有值悬停箭头换成圆形关闭。单选不允许清空 */
+    .proto-select .clear-x {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .25);
+      display: none;
+      cursor: pointer;
+      z-index: 2;
+      font-size: 0;
+      color: transparent;
+      line-height: 0;
+      overflow: hidden;
+    }
+    .proto-select .clear-x::before,
+    .proto-select .clear-x::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 1.5px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .proto-select .clear-x::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .proto-select .clear-x::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    .proto-select .clear-x:hover { background: rgba(0, 0, 0, .45); }
+    .proto-select.is-multiple.has-value:hover .clear-x,
+    .proto-select.is-multiple.has-value.is-show-clear .clear-x { display: block; }
+    .proto-select.is-multiple.has-value:hover .arrow,
+    .proto-select.is-multiple.has-value.is-show-clear .arrow { visibility: hidden; }
+    .proto-select:not(.is-multiple) > .clear-x { display: none !important; }
+
+    /* 多选：标签在框内 */
+    .proto-select.is-multiple {
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px 24px 3px 4px;
+      min-height: 32px;
+      height: auto;
+    }
+    .proto-tag {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      height: 24px;
+      margin: 0;
+      padding: 0 4px 0 8px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      border-radius: 2px;
+      font-size: 12px;
+      line-height: 22px;
+      color: var(--text);
+    }
+    .proto-tag .tag-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .proto-tag .tag-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+      border-radius: 50%;
+      color: var(--text-secondary);
+      font-size: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .proto-tag .tag-close:hover {
+      background: rgba(0,0,0,.06);
+      color: var(--text);
+    }
+    .proto-select .search-mirror {
+      flex: 1;
+      min-width: 40px;
+      border: 0;
+      outline: 0;
+      height: 24px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    /* 下拉面板 */
+    .proto-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 20;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--dropdown-shadow);
+      padding: 4px 0;
+      max-height: 256px;
+      overflow-y: auto;
+      display: none;
+    }
+    .proto-select.is-open .proto-dropdown { display: block; }
+    .proto-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .proto-option:hover { background: #f5f5f5; }
+    .proto-option.is-selected { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+    .proto-import-tpl {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--primary);
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .proto-import-tpl:hover { color: var(--primary-hover); }
+    .proto-import-drop {
+      border: 1px dashed #d9d9d9;
+      border-radius: 4px;
+      background: #fafafa;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px 16px;
+      cursor: pointer;
+    }
+    .proto-import-drop:hover { border-color: var(--primary); }
+    .proto-import-cloud {
+      width: 48px;
+      height: 48px;
+      color: #d9d9d9;
+    }
+    .proto-import-tip {
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .proto-import-tip .link { color: var(--primary); }
+    .proto-import-tip .muted { color: var(--text-secondary); }
+
+
+    :root { --focus-ring: rgba(145,116,234,.2); --tag-bg: #f5f5f5; --tag-border: #f0f0f0; --primary-soft: #f5f0ff; --dropdown-shadow: 0 6px 16px rgba(0,0,0,.12); }
+    .filter-label { overflow: hidden; text-overflow: ellipsis; }
+    .pagination { justify-content: flex-end; }
+    .col-checkbox { min-width: 48px; width: 48px; }
+    .select-values { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .proto-tag { max-width: 100%; }
+    .proto-option.is-selected::after { content: '✓'; margin-left: auto; }
+    .proto-dropdown { min-width: 100%; width: max-content; max-width: 320px; }
+    .import-template-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .import-template-row span { color: var(--text-secondary); font-size: 12px; }
+    .import-template-row .proto-import-tpl { margin-bottom: 12px; }
+    .upload-file { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 13px; }
+    .upload-file button { border: 0; background: transparent; color: var(--primary); cursor: pointer; }
+    .upload-file[hidden] { display: none; }
+    #modalCustom .modal-bd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; }
+    #modalCustom .modal { width: 820px; }
+    #modalCustom br { display: none; }
   </style>
 </head>
 <body>
@@ -263,28 +495,28 @@
       <div class="content-card">
         <section class="filter-area">
           <div class="filter-grid">
-            <div class="filter-item"><span class="filter-label">省区</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option>请选择</option><option>渝川</option><option>滇黔</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">分拨中心</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option>请选择</option><option>重庆分拨</option><option>昆明分拨</option></select></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="省区">省区</span><div class="filter-control-wrap"><div class="proto-select is-multiple" tabindex="0" role="combobox" aria-expanded="false" data-default=""><span class="select-values"></span><span class="arrow"></span><span class="clear-x" title="清空"></span><div class="proto-dropdown" role="listbox" aria-multiselectable="true"><div class="proto-option" role="option" data-value="渝川">渝川</div><div class="proto-option" role="option" data-value="滇黔">滇黔</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="分拨中心">分拨中心</span><div class="filter-control-wrap"><div class="proto-select is-multiple" tabindex="0" role="combobox" aria-expanded="false" data-default=""><span class="select-values"></span><span class="arrow"></span><span class="clear-x" title="清空"></span><div class="proto-dropdown" role="listbox" aria-multiselectable="true"><div class="proto-option" role="option" data-value="重庆分拨">重庆分拨</div><div class="proto-option" role="option" data-value="昆明分拨">昆明分拨</div></div></div></div></div>
             <div class="filter-item">
-              <span class="filter-label">结算年月</span>
+              <span class="filter-label" title="结算年月">结算年月</span>
               <div class="filter-control-wrap">
                 <div class="date-range">
-                  <input class="filter-control" type="text" value="2026-11" readonly />
+                  <input class="filter-control" type="text" value="2026-11" />
                   <span class="sep">至</span>
-                  <input class="filter-control" type="text" value="2026-11" readonly />
+                  <input class="filter-control" type="text" value="2026-11" />
                 </div>
               </div>
             </div>
-            <div class="filter-item"><span class="filter-label">岗位类型</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>文职岗</option><option>武职岗</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">岗位</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>请选择</option><option>装卸工</option><option>装卸组长</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">操作人</span><div class="filter-control-wrap"><input class="filter-control" type="text" placeholder="请选择人员" /></div></div>
-            <div class="filter-item"><span class="filter-label">在职状态</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>在职</option><option>离职</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">是否新员工</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>是</option><option>否</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">是否调整出勤</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>是</option><option>否</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">是否调整其他提成</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>是</option><option>否</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">是否复职</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>是</option><option>否</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label">是否有复职提成</span><div class="filter-control-wrap"><div class="select-wrap"><select class="filter-control"><option selected>全部</option><option>是</option><option>否</option></select></div></div></div>
-            <div class="filter-item"><span class="filter-label"></span><div class="filter-control-wrap"><label class="filter-check"><input type="checkbox" /> 只查询分拨下员工</label></div></div>
+            <div class="filter-item"><span class="filter-label" title="岗位类型">岗位类型</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="文职岗">文职岗</div><div class="proto-option" role="option" data-value="武职岗">武职岗</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="岗位">岗位</span><div class="filter-control-wrap"><div class="proto-select is-multiple" tabindex="0" role="combobox" aria-expanded="false" data-default=""><span class="select-values"></span><span class="arrow"></span><span class="clear-x" title="清空"></span><div class="proto-dropdown" role="listbox" aria-multiselectable="true"><div class="proto-option" role="option" data-value="装卸工">装卸工</div><div class="proto-option" role="option" data-value="装卸组长">装卸组长</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="操作人">操作人</span><div class="filter-control-wrap"><div class="proto-select is-multiple" tabindex="0" role="combobox" aria-expanded="false" data-default=""><span class="select-values"></span><span class="arrow"></span><span class="clear-x" title="清空"></span><div class="proto-dropdown" role="listbox" aria-multiselectable="true"><div class="proto-option" role="option" data-value="张三">张三</div><div class="proto-option" role="option" data-value="李四">李四</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="在职状态">在职状态</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="在职">在职</div><div class="proto-option" role="option" data-value="离职">离职</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="是否新员工">是否新员工</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="是">是</div><div class="proto-option" role="option" data-value="否">否</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="是否调整出勤">是否调整出勤</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="是">是</div><div class="proto-option" role="option" data-value="否">否</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="是否调整其他提成">是否调整其他提成</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="是">是</div><div class="proto-option" role="option" data-value="否">否</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="是否复职">是否复职</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="是">是</div><div class="proto-option" role="option" data-value="否">否</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title="是否有复职提成">是否有复职提成</span><div class="filter-control-wrap"><div class="proto-select" tabindex="0" role="combobox" aria-expanded="false" data-default="全部"><span class="select-values"></span><span class="arrow"></span><div class="proto-dropdown" role="listbox"><div class="proto-option" role="option" data-value="全部">全部</div><div class="proto-option" role="option" data-value="是">是</div><div class="proto-option" role="option" data-value="否">否</div></div></div></div></div>
+            <div class="filter-item"><span class="filter-label" title=""></span><div class="filter-control-wrap"><label class="filter-check"><input type="checkbox" /> 只查询分拨下员工</label></div></div>
           </div>
           <div class="filter-actions">
             <button class="btn" type="button" id="btnReset">重置</button>
@@ -302,7 +534,7 @@
           <button class="btn-action btn-count" type="button" style="display:none;" data-toast="已提交导出任务：转运人员薪资-货量汇总">货量汇总导出</button>
           <button class="btn-action btn-detail" type="button" data-toast="已提交导出任务：转运人员薪资-人员明细">人员明细导出</button>
           <button class="btn-action btn-detail" type="button" data-toast="已提交导出任务：转运人员薪资-货量明细">货量明细导出</button>
-          <button class="btn-action" type="button" data-toast="已开始下载：转运人员薪资-导入模板.xlsx">模版下载</button>
+          <button class="btn-action" type="button" data-toast="模板已准备：转运人员薪资-导入模板.xlsx，费用类型包含操作大票提成">模版下载</button>
           <button class="btn-action" type="button" id="btnImport">导入</button>
           <button class="btn-action btn-detail" type="button" id="btnEditAttend" disabled>修改出勤天数</button>
           <button class="btn-action btn-detail" type="button" data-toast="已提交导出任务：转运人员薪资-修改后人员明细">修改后人员明细导出</button>
@@ -314,7 +546,7 @@
           <section class="table-area">
             <div class="table-scroll">
               <table class="data-table">
-                <thead><tr><th class="col-expand">展开</th><th>省区</th><th>分拨中心</th><th>结算月份</th><th>操作人</th><th>工号</th><th>岗位</th><th>在职状态</th><th>入职时间</th><th>支援状态</th><th>被支援分拨</th><th>是否新员工</th><th>应出勤天数</th><th>实际出勤天数</th><th>计算薪资出勤天数</th><th>出勤系数</th><th>基本薪资</th><th>责任货量提成</th><th>新员工减免责任货量提成</th><th>基础提成</th><th>阶梯提成</th><th>上限调整</th><th>绩效工资</th><th>质量绩效</th><th>支援补贴</th><th>操作补贴</th><th>同票同位</th><th>破损</th><th>无效合托提成</th><th>分批</th><th>错分</th><th>协助提成</th><th>智运提成</th><th>开单大票提成</th><th>操作大票提成</th><th>移动自动合托</th><th>特殊货物</th><th>特殊车线</th><th>特殊时段</th><th>装卸提成</th><th>移动提成</th><th>流水线卸车提成</th><th>流水线码货提成</th><th>流水线移动提成</th><th>流水线直装提成</th><th>首分拨集笼提成</th><th>目的分拨集笼提成</th><th>中转分拨集笼提成</th><th>内推奖</th><th>岗位津贴</th><th>加班补贴</th><th>超吨补贴</th><th>复职提成</th><th>导入复职提成</th><th>皮带机卸车提成</th><th>皮带机码货提成</th><th>皮带机移动提成</th><th>其他提成</th><th>其他提成备注</th><th>车线调整差异</th><th>总工资合计初版</th><th>总工资合计终版</th><th>终版总调整差异</th><th>其他提成终版调整</th><th>其他提成终版调整备注</th><th>出勤调整差异</th><th>导入目的分拨集笼提成</th><th>导入中转分拨集笼提成</th><th>导入皮带机卸车提成</th><th>导入皮带机码货提成</th><th>导入皮带机移动提成</th></tr></thead>
+                <thead><tr><th class="col-expand">展开</th><th data-field="省区">省区</th><th data-field="分拨中心">分拨中心</th><th data-field="结算月份">结算月份</th><th data-field="操作人">操作人</th><th data-field="工号">工号</th><th data-field="岗位">岗位</th><th data-field="在职状态">在职状态</th><th data-field="入职时间">入职时间</th><th data-field="支援状态">支援状态</th><th data-field="被支援分拨">被支援分拨</th><th data-field="是否新员工">是否新员工</th><th data-field="应出勤天数">应出勤天数</th><th data-field="实际出勤天数">实际出勤天数</th><th data-field="计算薪资出勤天数">计算薪资出勤天数</th><th data-field="出勤系数">出勤系数</th><th data-field="基本薪资">基本薪资</th><th data-field="责任货量提成">责任货量提成</th><th data-field="新员工减免责任货量提成">新员工减免责任货量提成</th><th data-field="基础提成">基础提成</th><th data-field="阶梯提成">阶梯提成</th><th data-field="上限调整">上限调整</th><th data-field="绩效工资">绩效工资</th><th data-field="质量绩效">质量绩效</th><th data-field="支援补贴">支援补贴</th><th data-field="操作补贴">操作补贴</th><th data-field="同票同位">同票同位</th><th data-field="破损">破损</th><th data-field="无效合托提成">无效合托提成</th><th data-field="分批">分批</th><th data-field="错分">错分</th><th data-field="协助提成">协助提成</th><th data-field="智运提成">智运提成</th><th data-field="大票提成">大票提成</th><th data-field="移动自动合托">移动自动合托</th><th data-field="特殊货物">特殊货物</th><th data-field="特殊车线">特殊车线</th><th data-field="特殊时段">特殊时段</th><th data-field="装卸提成">装卸提成</th><th data-field="移动提成">移动提成</th><th data-field="流水线卸车提成">流水线卸车提成</th><th data-field="流水线码货提成">流水线码货提成</th><th data-field="流水线移动提成">流水线移动提成</th><th data-field="流水线直装提成">流水线直装提成</th><th data-field="首分拨集笼提成">首分拨集笼提成</th><th data-field="目的分拨集笼提成">目的分拨集笼提成</th><th data-field="中转分拨集笼提成">中转分拨集笼提成</th><th data-field="内推奖">内推奖</th><th data-field="岗位津贴">岗位津贴</th><th data-field="加班补贴">加班补贴</th><th data-field="超吨补贴">超吨补贴</th><th data-field="复职提成">复职提成</th><th data-field="导入复职提成">导入复职提成</th><th data-field="皮带机卸车提成">皮带机卸车提成</th><th data-field="皮带机码货提成">皮带机码货提成</th><th data-field="皮带机移动提成">皮带机移动提成</th><th data-field="其他提成">其他提成</th><th data-field="其他提成备注">其他提成备注</th><th data-field="车线调整差异">车线调整差异</th><th data-field="总工资合计初版">总工资合计初版</th><th data-field="总工资合计终版">总工资合计终版</th><th data-field="终版总调整差异">终版总调整差异</th><th data-field="其他提成终版调整">其他提成终版调整</th><th data-field="其他提成终版调整备注">其他提成终版调整备注</th><th data-field="出勤调整差异">出勤调整差异</th><th data-field="导入目的分拨集笼提成">导入目的分拨集笼提成</th><th data-field="导入中转分拨集笼提成">导入中转分拨集笼提成</th><th data-field="导入皮带机卸车提成">导入皮带机卸车提成</th><th data-field="导入皮带机码货提成">导入皮带机码货提成</th><th data-field="导入皮带机移动提成">导入皮带机移动提成</th><th data-field="导入操作大票提成">导入操作大票提成</th></tr></thead>
                 <tbody id="countBody"></tbody>
               </table>
             </div>
@@ -332,7 +564,7 @@
           <section class="table-area">
             <div class="table-scroll">
               <table class="data-table">
-                <thead><tr><th class="col-expand">展开</th><th>省区</th><th>分拨中心</th><th>结算月份</th><th>操作人</th><th>工号</th><th>岗位</th><th>在职状态</th><th>入职时间</th><th>支援状态</th><th>被支援分拨</th><th>是否新员工</th><th>应出勤天数</th><th>实际出勤天数</th><th>计算薪资出勤天数</th><th>出勤系数</th><th>基本薪资</th><th>责任货量提成</th><th>新员工减免责任货量提成</th><th>基础提成</th><th>阶梯提成</th><th>上限调整</th><th>绩效工资</th><th>质量绩效</th><th>支援补贴</th><th>操作补贴</th><th>同票同位</th><th>破损</th><th>无效合托提成</th><th>分批</th><th>错分</th><th>协助提成</th><th>智运提成</th><th>开单大票提成</th><th>操作大票提成</th><th>移动自动合托</th><th>特殊货物</th><th>特殊车线</th><th>特殊时段</th><th>装卸提成</th><th>移动提成</th><th>流水线卸车提成</th><th>流水线码货提成</th><th>流水线移动提成</th><th>流水线直装提成</th><th>首分拨集笼提成</th><th>目的分拨集笼提成</th><th>中转分拨集笼提成</th><th>内推奖</th><th>岗位津贴</th><th>加班补贴</th><th>超吨补贴</th><th>复职提成</th><th>导入复职提成</th><th>皮带机卸车提成</th><th>皮带机码货提成</th><th>皮带机移动提成</th><th>其他提成</th><th>其他提成备注</th><th>车线调整差异</th><th>总工资合计初版</th><th>总工资合计终版</th><th>终版总调整差异</th><th>其他提成终版调整</th><th>其他提成终版调整备注</th><th>出勤调整差异</th><th>导入目的分拨集笼提成</th><th>导入中转分拨集笼提成</th><th>导入皮带机卸车提成</th><th>导入皮带机码货提成</th><th>导入皮带机移动提成</th></tr></thead>
+                <thead><tr><th class="col-expand">展开</th><th data-field="省区">省区</th><th data-field="分拨中心">分拨中心</th><th data-field="结算月份">结算月份</th><th data-field="操作人">操作人</th><th data-field="工号">工号</th><th data-field="岗位">岗位</th><th data-field="在职状态">在职状态</th><th data-field="入职时间">入职时间</th><th data-field="支援状态">支援状态</th><th data-field="被支援分拨">被支援分拨</th><th data-field="是否新员工">是否新员工</th><th data-field="应出勤天数">应出勤天数</th><th data-field="实际出勤天数">实际出勤天数</th><th data-field="计算薪资出勤天数">计算薪资出勤天数</th><th data-field="出勤系数">出勤系数</th><th data-field="基本薪资">基本薪资</th><th data-field="责任货量提成">责任货量提成</th><th data-field="新员工减免责任货量提成">新员工减免责任货量提成</th><th data-field="基础提成">基础提成</th><th data-field="阶梯提成">阶梯提成</th><th data-field="上限调整">上限调整</th><th data-field="绩效工资">绩效工资</th><th data-field="质量绩效">质量绩效</th><th data-field="支援补贴">支援补贴</th><th data-field="操作补贴">操作补贴</th><th data-field="同票同位">同票同位</th><th data-field="破损">破损</th><th data-field="无效合托提成">无效合托提成</th><th data-field="分批">分批</th><th data-field="错分">错分</th><th data-field="协助提成">协助提成</th><th data-field="智运提成">智运提成</th><th data-field="大票提成">大票提成</th><th data-field="移动自动合托">移动自动合托</th><th data-field="特殊货物">特殊货物</th><th data-field="特殊车线">特殊车线</th><th data-field="特殊时段">特殊时段</th><th data-field="装卸提成">装卸提成</th><th data-field="移动提成">移动提成</th><th data-field="流水线卸车提成">流水线卸车提成</th><th data-field="流水线码货提成">流水线码货提成</th><th data-field="流水线移动提成">流水线移动提成</th><th data-field="流水线直装提成">流水线直装提成</th><th data-field="首分拨集笼提成">首分拨集笼提成</th><th data-field="目的分拨集笼提成">目的分拨集笼提成</th><th data-field="中转分拨集笼提成">中转分拨集笼提成</th><th data-field="内推奖">内推奖</th><th data-field="岗位津贴">岗位津贴</th><th data-field="加班补贴">加班补贴</th><th data-field="超吨补贴">超吨补贴</th><th data-field="复职提成">复职提成</th><th data-field="导入复职提成">导入复职提成</th><th data-field="皮带机卸车提成">皮带机卸车提成</th><th data-field="皮带机码货提成">皮带机码货提成</th><th data-field="皮带机移动提成">皮带机移动提成</th><th data-field="其他提成">其他提成</th><th data-field="其他提成备注">其他提成备注</th><th data-field="车线调整差异">车线调整差异</th><th data-field="总工资合计初版">总工资合计初版</th><th data-field="总工资合计终版">总工资合计终版</th><th data-field="终版总调整差异">终版总调整差异</th><th data-field="其他提成终版调整">其他提成终版调整</th><th data-field="其他提成终版调整备注">其他提成终版调整备注</th><th data-field="出勤调整差异">出勤调整差异</th><th data-field="导入目的分拨集笼提成">导入目的分拨集笼提成</th><th data-field="导入中转分拨集笼提成">导入中转分拨集笼提成</th><th data-field="导入皮带机卸车提成">导入皮带机卸车提成</th><th data-field="导入皮带机码货提成">导入皮带机码货提成</th><th data-field="导入皮带机移动提成">导入皮带机移动提成</th><th data-field="导入操作大票提成">导入操作大票提成</th></tr></thead>
                 <tbody id="detailBody"></tbody>
               </table>
             </div>
@@ -379,13 +611,9 @@
     <div class="modal-bd">
       <div class="table-scroll" style="max-height: 420px;">
         <table class="data-table">
-          <thead><tr><th>修改记录</th><th>省区</th><th>分拨中心</th><th>结算月份</th><th>操作人</th><th>工号</th><th>岗位</th><th>在职状态</th><th>入职时间</th><th>支援状态</th><th>被支援分拨</th><th>是否新员工</th><th>应出勤天数</th><th>实际出勤天数</th><th>计算薪资出勤天数</th><th>修改后计算薪资出勤天数</th><th>出勤系数</th><th>基本薪资</th><th>责任货量提成</th><th>新员工减免责任货量提成</th><th>基础提成</th><th>阶梯提成</th><th>上限调整</th><th>绩效工资</th><th>质量绩效</th><th>支援补贴</th><th>操作补贴</th><th>同票同位</th><th>破损</th><th>无效合托提成</th><th>分批</th><th>错分</th><th>协助提成</th><th>智运提成</th><th>开单大票提成</th><th>操作大票提成</th><th>移动自动合托</th><th>特殊货物</th><th>特殊车线</th><th>特殊时段</th><th>装卸提成</th><th>移动提成</th><th>流水线卸车提成</th><th>流水线码货提成</th><th>流水线移动提成</th><th>流水线直装提成</th><th>首分拨集笼提成</th><th>中转分拨集笼提成</th><th>目的分拨集笼提成</th><th>内推奖</th><th>岗位津贴</th><th>加班补贴</th><th>超吨补贴</th><th>复职提成</th><th>导入复职提成</th><th>其他提成</th><th>其他提成备注</th><th>车线调整差异</th><th>总工资合计初版</th><th>总工资合计终版</th><th>终版总调整差异</th><th>其他提成终版调整</th><th>其他提成终版调整备注</th><th>出勤调整差异</th><th>创建人</th><th>创建时间</th><th>修改备注</th></tr></thead>
+          <thead><tr><th data-field="修改记录">修改记录</th><th data-field="省区">省区</th><th data-field="分拨中心">分拨中心</th><th data-field="结算月份">结算月份</th><th data-field="操作人">操作人</th><th data-field="工号">工号</th><th data-field="岗位">岗位</th><th data-field="在职状态">在职状态</th><th data-field="入职时间">入职时间</th><th data-field="支援状态">支援状态</th><th data-field="被支援分拨">被支援分拨</th><th data-field="是否新员工">是否新员工</th><th data-field="应出勤天数">应出勤天数</th><th data-field="实际出勤天数">实际出勤天数</th><th data-field="计算薪资出勤天数">计算薪资出勤天数</th><th data-field="修改后计算薪资出勤天数">修改后计算薪资出勤天数</th><th data-field="出勤系数">出勤系数</th><th data-field="基本薪资">基本薪资</th><th data-field="责任货量提成">责任货量提成</th><th data-field="新员工减免责任货量提成">新员工减免责任货量提成</th><th data-field="基础提成">基础提成</th><th data-field="阶梯提成">阶梯提成</th><th data-field="上限调整">上限调整</th><th data-field="绩效工资">绩效工资</th><th data-field="质量绩效">质量绩效</th><th data-field="支援补贴">支援补贴</th><th data-field="操作补贴">操作补贴</th><th data-field="同票同位">同票同位</th><th data-field="破损">破损</th><th data-field="无效合托提成">无效合托提成</th><th data-field="分批">分批</th><th data-field="错分">错分</th><th data-field="协助提成">协助提成</th><th data-field="智运提成">智运提成</th><th data-field="大票提成">大票提成</th><th data-field="移动自动合托">移动自动合托</th><th data-field="特殊货物">特殊货物</th><th data-field="特殊车线">特殊车线</th><th data-field="特殊时段">特殊时段</th><th data-field="装卸提成">装卸提成</th><th data-field="移动提成">移动提成</th><th data-field="流水线卸车提成">流水线卸车提成</th><th data-field="流水线码货提成">流水线码货提成</th><th data-field="流水线移动提成">流水线移动提成</th><th data-field="流水线直装提成">流水线直装提成</th><th data-field="首分拨集笼提成">首分拨集笼提成</th><th data-field="中转分拨集笼提成">中转分拨集笼提成</th><th data-field="目的分拨集笼提成">目的分拨集笼提成</th><th data-field="内推奖">内推奖</th><th data-field="岗位津贴">岗位津贴</th><th data-field="加班补贴">加班补贴</th><th data-field="超吨补贴">超吨补贴</th><th data-field="复职提成">复职提成</th><th data-field="导入复职提成">导入复职提成</th><th data-field="其他提成">其他提成</th><th data-field="其他提成备注">其他提成备注</th><th data-field="车线调整差异">车线调整差异</th><th data-field="总工资合计初版">总工资合计初版</th><th data-field="总工资合计终版">总工资合计终版</th><th data-field="终版总调整差异">终版总调整差异</th><th data-field="其他提成终版调整">其他提成终版调整</th><th data-field="其他提成终版调整备注">其他提成终版调整备注</th><th data-field="出勤调整差异">出勤调整差异</th><th data-field="创建人">创建人</th><th data-field="创建时间">创建时间</th><th data-field="修改备注">修改备注</th><th data-field="导入操作大票提成">导入操作大票提成</th></tr></thead>
           <tbody>
-            <tr>
-              <td>修改出勤天数</td>
-              <td>渝川</td><td>重庆分拨</td><td>2026-11</td><td>张三</td><td>02123456</td><td>装卸工</td><td>在职</td><td>2024-03-01</td><td>非支援</td><td>—</td><td>否</td><td>30</td><td>28</td><td>28</td><td>28</td><td>0.9333</td><td>2500.00</td><td>180.00</td><td>0.00</td><td>1280.50</td><td>320.00</td><td>0.00</td><td>600.00</td><td>200.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>80.00</td><td>0.00</td><td>156.20</td><td>48.60</td><td>12.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td><td>4860.30</td><td>4860.30</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td>
-              <td>王哲</td><td>2026-11-03 10:20:00</td><td>现场核对后调整</td>
-            </tr>
+            <tr><td>修改出勤天数</td><td>渝川</td><td>重庆分拨</td><td>2026-11</td><td>张三</td><td>02123456</td><td>装卸工</td><td>在职</td><td>2024-03-01</td><td>非支援</td><td>—</td><td>否</td><td>30</td><td>28</td><td>28</td><td>28</td><td>0.9333</td><td>2500.00</td><td>180.00</td><td>0.00</td><td>1280.50</td><td>320.00</td><td>0.00</td><td>600.00</td><td>200.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>80.00</td><td>0.00</td><td>156.20</td><td>12.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td><td>4860.30</td><td>4860.30</td><td>0.00</td><td>0.00</td><td>—</td><td>0.00</td><td>王哲</td><td>2026-11-03 10:20:00</td><td>现场核对后调整</td><td>48.60</td></tr>
           </tbody>
         </table>
       </div>
@@ -401,8 +629,12 @@
   <div class="modal">
     <div class="modal-hd">导入 <button class="modal-close" type="button" data-close="modalImport">×</button></div>
     <div class="modal-bd">
-      <div class="upload-box" id="uploadBox">点击或拖拽上传 Excel 文件<br /><span style="font-size:12px;">模版：转运人员薪资-导入模板.xlsx</span></div>
-      <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);" id="uploadName">未选择文件</div>
+      <div class="import-template-row"><a class="proto-import-tpl" href="javascript:void(0)" data-toast="模板已准备：转运人员薪资-导入模板.xlsx，费用类型包含操作大票提成">模板下载</a><span>费用类型包含：操作大票提成</span></div>
+      <div class="proto-import-drop" id="uploadBox" role="button" tabindex="0" aria-label="上传 Excel 文件">
+        <svg class="proto-import-cloud" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M38.7 20.1A12 12 0 0 0 16.2 14 9 9 0 0 0 8 30.9h2.1A10.9 10.9 0 0 0 12 31h24a8 8 0 0 0 2.7-10.9z" stroke="currentColor" stroke-width="2" fill="currentColor" opacity=".25"/><path d="M24 34V18M24 18l-6 6M24 18l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="proto-import-tip"><span class="link">点击上传</span><span class="muted">，只能上传 Excel 文件</span></div>
+      </div>
+      <div class="upload-file" id="uploadFile" hidden><span id="uploadName"></span><button type="button" id="removeUpload">移除</button></div>
     </div>
     <div class="modal-ft">
       <button class="btn" type="button" data-close="modalImport">取消</button>
@@ -448,8 +680,7 @@
       <label><input type="checkbox" checked /> 错分</label><br />
       <label><input type="checkbox" checked /> 协助提成</label><br />
       <label><input type="checkbox" checked /> 智运提成</label><br />
-      <label><input type="checkbox" checked /> 开单大票提成</label><br />
-      <label><input type="checkbox" checked /> 操作大票提成</label><br />
+      <label><input type="checkbox" checked /> 大票提成</label><br />
       <label><input type="checkbox" checked /> 移动自动合托</label><br />
       <label><input type="checkbox" checked /> 特殊货物</label><br />
       <label><input type="checkbox" checked /> 特殊车线</label><br />
@@ -486,6 +717,7 @@
       <label><input type="checkbox" checked /> 导入皮带机卸车提成</label><br />
       <label><input type="checkbox" checked /> 导入皮带机码货提成</label><br />
       <label><input type="checkbox" checked /> 导入皮带机移动提成</label><br />
+      <label><input type="checkbox" checked /> 导入操作大票提成</label><br />
     </div>
     <div class="modal-ft">
       <button class="btn" type="button" data-close="modalCustom">取消</button>
@@ -497,19 +729,19 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const OUTER_FIELDS = ["省区", "分拨中心", "结算月份", "操作人", "工号", "岗位", "在职状态", "入职时间", "支援状态", "被支援分拨", "是否新员工", "应出勤天数", "实际出勤天数", "计算薪资出勤天数", "出勤系数", "基本薪资", "责任货量提成", "新员工减免责任货量提成", "基础提成", "阶梯提成", "上限调整", "绩效工资", "质量绩效", "支援补贴", "操作补贴", "同票同位", "破损", "无效合托提成", "分批", "错分", "协助提成", "智运提成", "开单大票提成", "操作大票提成", "移动自动合托", "特殊货物", "特殊车线", "特殊时段", "装卸提成", "移动提成", "流水线卸车提成", "流水线码货提成", "流水线移动提成", "流水线直装提成", "首分拨集笼提成", "目的分拨集笼提成", "中转分拨集笼提成", "内推奖", "岗位津贴", "加班补贴", "超吨补贴", "复职提成", "导入复职提成", "皮带机卸车提成", "皮带机码货提成", "皮带机移动提成", "其他提成", "其他提成备注", "车线调整差异", "总工资合计初版", "总工资合计终版", "终版总调整差异", "其他提成终版调整", "其他提成终版调整备注", "出勤调整差异", "导入目的分拨集笼提成", "导入中转分拨集笼提成", "导入皮带机卸车提成", "导入皮带机码货提成", "导入皮带机移动提成"];
-  const NESTED_FIELDS = ["省区", "分拨中心", "结算月份", "操作人", "工号", "岗位", "在职状态", "入职时间", "是否复职", "支援状态", "被支援分拨", "是否新员工", "应出勤天数", "实际出勤天数", "计算薪资出勤天数", "修改后计算薪资出勤天数", "出勤系数", "基本薪资", "责任货量提成", "新员工减免责任货量提成", "基础提成", "阶梯提成", "上限调整", "绩效工资", "质量绩效", "支援补贴", "操作补贴", "同票同位", "破损", "无效合托提成", "分批", "错分", "协助提成", "智运提成", "开单大票提成", "操作大票提成", "移动自动合托", "特殊货物", "特殊车线", "特殊时段", "装卸提成", "移动提成", "流水线卸车提成", "流水线码货提成", "流水线移动提成", "流水线直装提成", "首分拨集笼提成", "中转分拨集笼提成", "目的分拨集笼提成", "内推奖", "岗位津贴", "加班补贴", "超吨补贴", "复职提成", "导入复职提成", "皮带机卸车提成", "皮带机码货提成", "皮带机移动提成", "其他提成", "其他提成备注", "车线调整差异", "总工资合计初版", "总工资合计终版", "终版总调整差异", "其他提成终版调整", "其他提成终版调整备注", "出勤调整差异", "导入目的分拨集笼提成", "导入中转分拨集笼提成", "导入皮带机卸车提成", "导入皮带机码货提成", "导入皮带机移动提成"];
-  const OUTER_COLSPAN = 71;
-  const NESTED_COLSPAN = 75;
+  const OUTER_FIELDS = ["省区", "分拨中心", "结算月份", "操作人", "工号", "岗位", "在职状态", "入职时间", "支援状态", "被支援分拨", "是否新员工", "应出勤天数", "实际出勤天数", "计算薪资出勤天数", "出勤系数", "基本薪资", "责任货量提成", "新员工减免责任货量提成", "基础提成", "阶梯提成", "上限调整", "绩效工资", "质量绩效", "支援补贴", "操作补贴", "同票同位", "破损", "无效合托提成", "分批", "错分", "协助提成", "智运提成", "大票提成", "移动自动合托", "特殊货物", "特殊车线", "特殊时段", "装卸提成", "移动提成", "流水线卸车提成", "流水线码货提成", "流水线移动提成", "流水线直装提成", "首分拨集笼提成", "目的分拨集笼提成", "中转分拨集笼提成", "内推奖", "岗位津贴", "加班补贴", "超吨补贴", "复职提成", "导入复职提成", "皮带机卸车提成", "皮带机码货提成", "皮带机移动提成", "其他提成", "其他提成备注", "车线调整差异", "总工资合计初版", "总工资合计终版", "终版总调整差异", "其他提成终版调整", "其他提成终版调整备注", "出勤调整差异", "导入目的分拨集笼提成", "导入中转分拨集笼提成", "导入皮带机卸车提成", "导入皮带机码货提成", "导入皮带机移动提成", "导入操作大票提成"];
+  const NESTED_FIELDS = ["省区", "分拨中心", "结算月份", "操作人", "工号", "岗位", "在职状态", "入职时间", "是否复职", "支援状态", "被支援分拨", "是否新员工", "应出勤天数", "实际出勤天数", "计算薪资出勤天数", "修改后计算薪资出勤天数", "出勤系数", "基本薪资", "责任货量提成", "新员工减免责任货量提成", "基础提成", "阶梯提成", "上限调整", "绩效工资", "质量绩效", "支援补贴", "操作补贴", "同票同位", "破损", "无效合托提成", "分批", "错分", "协助提成", "智运提成", "大票提成", "移动自动合托", "特殊货物", "特殊车线", "特殊时段", "装卸提成", "移动提成", "流水线卸车提成", "流水线码货提成", "流水线移动提成", "流水线直装提成", "首分拨集笼提成", "中转分拨集笼提成", "目的分拨集笼提成", "内推奖", "岗位津贴", "加班补贴", "超吨补贴", "复职提成", "导入复职提成", "皮带机卸车提成", "皮带机码货提成", "皮带机移动提成", "其他提成", "其他提成备注", "车线调整差异", "总工资合计初版", "总工资合计终版", "终版总调整差异", "其他提成终版调整", "其他提成终版调整备注", "出勤调整差异", "导入目的分拨集笼提成", "导入中转分拨集笼提成", "导入皮带机卸车提成", "导入皮带机码货提成", "导入皮带机移动提成", "导入操作大票提成"];
+  const OUTER_COLSPAN = OUTER_FIELDS.length + 1;
+  const NESTED_COLSPAN = NESTED_FIELDS.length + 3;
 
   const cargoHtml = `
     <table class="data-table">
-      <thead><tr><th>应出勤天数</th><th>实际出勤天数</th><th>计算薪资出勤天数</th><th>修改后计算薪资出勤天数</th><th>出勤系数</th><th>干线卸车货量(吨)</th><th>干线装车货量(吨)</th><th>网点卸车货量(吨)</th><th>网点装车货量(吨)</th><th>总操作货量(吨)</th><th>干线移动托数</th><th>干线移动吨位</th><th>网点移动托数</th><th>网点移动吨位</th><th>总移动托数</th><th>总移动吨位</th><th>特殊货物货量(吨)</th><th>特殊车线货量(吨)</th><th>特殊时段货量(吨)</th><th>总特殊货量(吨)</th><th>流水线网点卸车货量(吨)</th><th>流水线干线卸车货量(吨)</th><th>流水线总卸车货量(吨)</th><th>流水线网点码货货量(吨)</th><th>流水线干线码货货量(吨)</th><th>流水线总码货货量(吨)</th><th>流水线移动货量(吨)</th><th>流水线移动托数</th><th>流水线网点直装货量(吨)</th><th>流水线干线直装货量(吨)</th><th>流水线总直装货量(吨)</th><th>协助货量(吨)</th><th>被协助货量(吨)</th><th>开单大票干线卸车货量(吨)</th><th>开单大票干线装车货量(吨)</th><th>开单大票网点卸车货量(吨)</th><th>开单大票网点装车货量(吨)</th><th>开单大票总操作货量(吨)</th><th>开单大票干线移动托数</th><th>开单大票干线移动吨位</th><th>开单大票网点移动托数</th><th>开单大票网点移动吨位</th><th>开单大票总移动托数</th><th>开单大票总移动吨位</th><th>操作大票干线卸车货量(吨)</th><th>操作大票干线装车货量(吨)</th><th>操作大票网点卸车货量(吨)</th><th>操作大票网点装车货量(吨)</th><th>操作大票总操作货量(吨)</th></tr></thead>
-      <tbody><tr><td>30</td><td>28</td><td>28</td><td>28</td><td>0.9333</td><td>12.500</td><td>8.200</td><td>6.100</td><td>4.300</td><td>31.100</td><td>120</td><td>8.500</td><td>80</td><td>5.200</td><td>200</td><td>13.700</td><td>1.200</td><td>0.800</td><td>0.500</td><td>2.500</td><td>3.100</td><td>2.400</td><td>5.500</td><td>2.200</td><td>1.800</td><td>4.000</td><td>6.000</td><td>90</td><td>1.500</td><td>1.200</td><td>2.700</td><td>0.600</td><td>0.300</td><td>5.200</td><td>3.100</td><td>2.400</td><td>1.800</td><td>12.500</td><td>2</td><td>1.200</td><td>1</td><td>0.800</td><td>3</td><td>2.000</td><td>2.100</td><td>1.400</td><td>0.900</td><td>0.600</td><td>5.000</td></tr></tbody>
+      <thead><tr><th data-field="应出勤天数">应出勤天数</th><th data-field="实际出勤天数">实际出勤天数</th><th data-field="计算薪资出勤天数">计算薪资出勤天数</th><th data-field="修改后计算薪资出勤天数">修改后计算薪资出勤天数</th><th data-field="出勤系数">出勤系数</th><th data-field="干线卸车货量(吨)">干线卸车货量(吨)</th><th data-field="干线装车货量(吨)">干线装车货量(吨)</th><th data-field="网点卸车货量(吨)">网点卸车货量(吨)</th><th data-field="网点装车货量(吨)">网点装车货量(吨)</th><th data-field="总操作货量(吨)">总操作货量(吨)</th><th data-field="干线移动托数">干线移动托数</th><th data-field="干线移动吨位">干线移动吨位</th><th data-field="网点移动托数">网点移动托数</th><th data-field="网点移动吨位">网点移动吨位</th><th data-field="总移动托数">总移动托数</th><th data-field="总移动吨位">总移动吨位</th><th data-field="特殊货物货量(吨)">特殊货物货量(吨)</th><th data-field="特殊车线货量(吨)">特殊车线货量(吨)</th><th data-field="特殊时段货量(吨)">特殊时段货量(吨)</th><th data-field="总特殊货量(吨)">总特殊货量(吨)</th><th data-field="流水线网点卸车货量(吨)">流水线网点卸车货量(吨)</th><th data-field="流水线干线卸车货量(吨)">流水线干线卸车货量(吨)</th><th data-field="流水线总卸车货量(吨)">流水线总卸车货量(吨)</th><th data-field="流水线网点码货货量(吨)">流水线网点码货货量(吨)</th><th data-field="流水线干线码货货量(吨)">流水线干线码货货量(吨)</th><th data-field="流水线总码货货量(吨)">流水线总码货货量(吨)</th><th data-field="流水线移动货量(吨)">流水线移动货量(吨)</th><th data-field="流水线移动托数">流水线移动托数</th><th data-field="流水线网点直装货量(吨)">流水线网点直装货量(吨)</th><th data-field="流水线干线直装货量(吨)">流水线干线直装货量(吨)</th><th data-field="流水线总直装货量(吨)">流水线总直装货量(吨)</th><th data-field="协助货量(吨)">协助货量(吨)</th><th data-field="被协助货量(吨)">被协助货量(吨)</th><th data-field="大票干线卸车货量(吨)">大票干线卸车货量(吨)</th><th data-field="大票干线装车货量(吨)">大票干线装车货量(吨)</th><th data-field="大票网点卸车货量(吨)">大票网点卸车货量(吨)</th><th data-field="大票网点装车货量(吨)">大票网点装车货量(吨)</th><th data-field="大票总操作货量(吨)">大票总操作货量(吨)</th><th data-field="大票干线移动托数">大票干线移动托数</th><th data-field="大票干线移动吨位">大票干线移动吨位</th><th data-field="大票网点移动托数">大票网点移动托数</th><th data-field="大票网点移动吨位">大票网点移动吨位</th><th data-field="大票总移动托数">大票总移动托数</th><th data-field="大票总移动吨位">大票总移动吨位</th></tr></thead>
+      <tbody><tr><td>30</td><td>28</td><td>28</td><td>28</td><td>0.9333</td><td>12.500</td><td>8.200</td><td>6.100</td><td>4.300</td><td>31.100</td><td>120</td><td>8.500</td><td>80</td><td>5.200</td><td>200</td><td>13.700</td><td>1.200</td><td>0.800</td><td>0.500</td><td>2.500</td><td>3.100</td><td>2.400</td><td>5.500</td><td>2.200</td><td>1.800</td><td>4.000</td><td>6.000</td><td>90</td><td>1.500</td><td>1.200</td><td>2.700</td><td>0.600</td><td>0.300</td><td>5.200</td><td>3.100</td><td>2.400</td><td>1.800</td><td>12.500</td><td>2</td><td>1.200</td><td>1</td><td>0.800</td><td>3</td><td>2.000</td></tr></tbody>
     </table>`;
 
-  const countRows = [{"id": "c1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "开单大票提成": "156.20", "操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}, {"id": "c2", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "开单大票提成": "230.00", "操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}];
-  const detailGroups = [{"id": "d1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "开单大票提成": "156.20", "操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00", "details": [{"id": "d1-1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "是否复职": "否", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "修改后计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "开单大票提成": "156.20", "操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}]}, {"id": "d2", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "开单大票提成": "230.00", "操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00", "details": [{"id": "d2-1", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "是否复职": "否", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "修改后计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "开单大票提成": "230.00", "操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}]}];
+  const countRows = [{"id": "c1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "大票提成": "156.20", "导入操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}, {"id": "c2", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "大票提成": "230.00", "导入操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}];
+  const detailGroups = [{"id": "d1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "大票提成": "156.20", "导入操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00", "details": [{"id": "d1-1", "省区": "渝川", "分拨中心": "重庆分拨", "结算月份": "2026-11", "操作人": "张三", "工号": "02123456", "岗位": "装卸工", "在职状态": "在职", "入职时间": "2024-03-01", "是否复职": "否", "支援状态": "非支援", "被支援分拨": "—", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "28", "计算薪资出勤天数": "28", "修改后计算薪资出勤天数": "28", "出勤系数": "0.9333", "基本薪资": "2500.00", "责任货量提成": "180.00", "新员工减免责任货量提成": "0.00", "基础提成": "1280.50", "阶梯提成": "320.00", "上限调整": "0.00", "绩效工资": "600.00", "质量绩效": "200.00", "支援补贴": "0.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "80.00", "智运提成": "0.00", "大票提成": "156.20", "导入操作大票提成": "48.60", "移动自动合托": "12.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "4860.30", "总工资合计终版": "4860.30", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}]}, {"id": "d2", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "大票提成": "230.00", "导入操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00", "details": [{"id": "d2-1", "省区": "滇黔", "分拨中心": "昆明分拨", "结算月份": "2026-11", "操作人": "李四", "工号": "08710001", "岗位": "装卸组长", "在职状态": "在职", "入职时间": "2024-03-01", "是否复职": "否", "支援状态": "支援", "被支援分拨": "贵阳分拨", "是否新员工": "否", "应出勤天数": "30", "实际出勤天数": "30", "计算薪资出勤天数": "30", "修改后计算薪资出勤天数": "30", "出勤系数": "1.0000", "基本薪资": "2800.00", "责任货量提成": "260.00", "新员工减免责任货量提成": "0.00", "基础提成": "2100.00", "阶梯提成": "560.00", "上限调整": "0.00", "绩效工资": "800.00", "质量绩效": "300.00", "支援补贴": "150.00", "操作补贴": "0.00", "同票同位": "0.00", "破损": "0.00", "无效合托提成": "0.00", "分批": "0.00", "错分": "0.00", "协助提成": "120.00", "智运提成": "0.00", "大票提成": "230.00", "导入操作大票提成": "95.40", "移动自动合托": "0.00", "特殊货物": "0.00", "特殊车线": "0.00", "特殊时段": "0.00", "装卸提成": "0.00", "移动提成": "0.00", "流水线卸车提成": "0.00", "流水线码货提成": "0.00", "流水线移动提成": "0.00", "流水线直装提成": "0.00", "首分拨集笼提成": "0.00", "中转分拨集笼提成": "0.00", "目的分拨集笼提成": "0.00", "内推奖": "0.00", "岗位津贴": "0.00", "加班补贴": "0.00", "超吨补贴": "0.00", "复职提成": "0.00", "导入复职提成": "0.00", "皮带机卸车提成": "0.00", "皮带机码货提成": "0.00", "皮带机移动提成": "0.00", "其他提成": "0.00", "其他提成备注": "—", "车线调整差异": "0.00", "总工资合计初版": "6120.80", "总工资合计终版": "6120.80", "终版总调整差异": "0.00", "其他提成终版调整": "0.00", "其他提成终版调整备注": "—", "出勤调整差异": "0.00", "导入目的分拨集笼提成": "0.00", "导入中转分拨集笼提成": "0.00", "导入皮带机卸车提成": "0.00", "导入皮带机码货提成": "0.00", "导入皮带机移动提成": "0.00"}]}];
 
   function toast(msg) {
     const el = document.getElementById('toast');
@@ -520,8 +752,8 @@
   }
   function openModal(id) { document.getElementById(id).classList.add('show'); }
   function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-  function cell(v) { return `<td>${v ?? ''}</td>`; }
-  function cells(fields, row) { return fields.map(f => cell(row[f])).join(''); }
+  function cell(v, field) { return `<td data-field="${field}">${v ?? ''}</td>`; }
+  function cells(fields, row) { return fields.map(f => cell(row[f], f)).join(''); }
 
   function renderCount() {
     document.getElementById('countBody').innerHTML = countRows.map((r) => `
@@ -537,7 +769,7 @@
   function salaryDetailTable(d) {
     return `
       <table class="data-table">
-        <thead><tr><th class="col-expand">展开</th><th class="col-checkbox"><input type="checkbox" class="detail-check-all" /></th><th>省区</th><th>分拨中心</th><th>结算月份</th><th>操作人</th><th>工号</th><th>岗位</th><th>在职状态</th><th>入职时间</th><th>是否复职</th><th>支援状态</th><th>被支援分拨</th><th>是否新员工</th><th>应出勤天数</th><th>实际出勤天数</th><th>计算薪资出勤天数</th><th>修改后计算薪资出勤天数</th><th>出勤系数</th><th>基本薪资</th><th>责任货量提成</th><th>新员工减免责任货量提成</th><th>基础提成</th><th>阶梯提成</th><th>上限调整</th><th>绩效工资</th><th>质量绩效</th><th>支援补贴</th><th>操作补贴</th><th>同票同位</th><th>破损</th><th>无效合托提成</th><th>分批</th><th>错分</th><th>协助提成</th><th>智运提成</th><th>开单大票提成</th><th>操作大票提成</th><th>移动自动合托</th><th>特殊货物</th><th>特殊车线</th><th>特殊时段</th><th>装卸提成</th><th>移动提成</th><th>流水线卸车提成</th><th>流水线码货提成</th><th>流水线移动提成</th><th>流水线直装提成</th><th>首分拨集笼提成</th><th>中转分拨集笼提成</th><th>目的分拨集笼提成</th><th>内推奖</th><th>岗位津贴</th><th>加班补贴</th><th>超吨补贴</th><th>复职提成</th><th>导入复职提成</th><th>皮带机卸车提成</th><th>皮带机码货提成</th><th>皮带机移动提成</th><th>其他提成</th><th>其他提成备注</th><th>车线调整差异</th><th>总工资合计初版</th><th>总工资合计终版</th><th>终版总调整差异</th><th>其他提成终版调整</th><th>其他提成终版调整备注</th><th>出勤调整差异</th><th>导入目的分拨集笼提成</th><th>导入中转分拨集笼提成</th><th>导入皮带机卸车提成</th><th>导入皮带机码货提成</th><th>导入皮带机移动提成</th><th>修改记录</th></tr></thead>
+        <thead><tr><th class="col-expand">展开</th><th class="col-checkbox"><input type="checkbox" class="detail-check-all" /></th><th data-field="省区">省区</th><th data-field="分拨中心">分拨中心</th><th data-field="结算月份">结算月份</th><th data-field="操作人">操作人</th><th data-field="工号">工号</th><th data-field="岗位">岗位</th><th data-field="在职状态">在职状态</th><th data-field="入职时间">入职时间</th><th data-field="是否复职">是否复职</th><th data-field="支援状态">支援状态</th><th data-field="被支援分拨">被支援分拨</th><th data-field="是否新员工">是否新员工</th><th data-field="应出勤天数">应出勤天数</th><th data-field="实际出勤天数">实际出勤天数</th><th data-field="计算薪资出勤天数">计算薪资出勤天数</th><th data-field="修改后计算薪资出勤天数">修改后计算薪资出勤天数</th><th data-field="出勤系数">出勤系数</th><th data-field="基本薪资">基本薪资</th><th data-field="责任货量提成">责任货量提成</th><th data-field="新员工减免责任货量提成">新员工减免责任货量提成</th><th data-field="基础提成">基础提成</th><th data-field="阶梯提成">阶梯提成</th><th data-field="上限调整">上限调整</th><th data-field="绩效工资">绩效工资</th><th data-field="质量绩效">质量绩效</th><th data-field="支援补贴">支援补贴</th><th data-field="操作补贴">操作补贴</th><th data-field="同票同位">同票同位</th><th data-field="破损">破损</th><th data-field="无效合托提成">无效合托提成</th><th data-field="分批">分批</th><th data-field="错分">错分</th><th data-field="协助提成">协助提成</th><th data-field="智运提成">智运提成</th><th data-field="大票提成">大票提成</th><th data-field="移动自动合托">移动自动合托</th><th data-field="特殊货物">特殊货物</th><th data-field="特殊车线">特殊车线</th><th data-field="特殊时段">特殊时段</th><th data-field="装卸提成">装卸提成</th><th data-field="移动提成">移动提成</th><th data-field="流水线卸车提成">流水线卸车提成</th><th data-field="流水线码货提成">流水线码货提成</th><th data-field="流水线移动提成">流水线移动提成</th><th data-field="流水线直装提成">流水线直装提成</th><th data-field="首分拨集笼提成">首分拨集笼提成</th><th data-field="中转分拨集笼提成">中转分拨集笼提成</th><th data-field="目的分拨集笼提成">目的分拨集笼提成</th><th data-field="内推奖">内推奖</th><th data-field="岗位津贴">岗位津贴</th><th data-field="加班补贴">加班补贴</th><th data-field="超吨补贴">超吨补贴</th><th data-field="复职提成">复职提成</th><th data-field="导入复职提成">导入复职提成</th><th data-field="皮带机卸车提成">皮带机卸车提成</th><th data-field="皮带机码货提成">皮带机码货提成</th><th data-field="皮带机移动提成">皮带机移动提成</th><th data-field="其他提成">其他提成</th><th data-field="其他提成备注">其他提成备注</th><th data-field="车线调整差异">车线调整差异</th><th data-field="总工资合计初版">总工资合计初版</th><th data-field="总工资合计终版">总工资合计终版</th><th data-field="终版总调整差异">终版总调整差异</th><th data-field="其他提成终版调整">其他提成终版调整</th><th data-field="其他提成终版调整备注">其他提成终版调整备注</th><th data-field="出勤调整差异">出勤调整差异</th><th data-field="导入目的分拨集笼提成">导入目的分拨集笼提成</th><th data-field="导入中转分拨集笼提成">导入中转分拨集笼提成</th><th data-field="导入皮带机卸车提成">导入皮带机卸车提成</th><th data-field="导入皮带机码货提成">导入皮带机码货提成</th><th data-field="导入皮带机移动提成">导入皮带机移动提成</th><th data-field="导入操作大票提成">导入操作大票提成</th><th data-field="修改记录">修改记录</th></tr></thead>
         <tbody>
           <tr data-detail-id="${d.id}">
             <td class="col-expand"><button class="expand-btn" type="button" data-expand="cargo" data-id="${d.id}">+</button></td>
@@ -622,19 +854,74 @@
     }
   });
   document.getElementById('btnSearch').addEventListener('click', () => toast('查询完成'));
-  document.getElementById('btnReset').addEventListener('click', () => toast('已重置'));
-  document.getElementById('btnImport').addEventListener('click', () => openModal('modalImport'));
+  const filterInputs = [...document.querySelectorAll('.filter-area input')];
+  const filterDefaults = filterInputs.map(el => ({ value: el.value, checked: el.checked }));
+  document.getElementById('btnReset').addEventListener('click', () => {
+    filterInputs.forEach((el, i) => { el.value = filterDefaults[i].value; el.checked = filterDefaults[i].checked; });
+    document.querySelectorAll('.filter-area .proto-select').forEach(el => { el._values = el.dataset.default ? [el.dataset.default] : []; paintSelect(el); });
+    closeSelects(); toast('已重置');
+  });
+  document.getElementById('btnImport').addEventListener('click', () => { clearUpload(); openModal('modalImport'); });
   document.getElementById('btnCustom').addEventListener('click', () => openModal('modalCustom'));
   document.getElementById('btnEditAttend').addEventListener('click', () => openModal('modalAttend'));
   document.getElementById('attendOk').addEventListener('click', () => { closeModal('modalAttend'); toast('修改出勤天数成功'); });
-  document.getElementById('importOk').addEventListener('click', () => { closeModal('modalImport'); toast('导入成功'); });
-  document.getElementById('customOk').addEventListener('click', () => { closeModal('modalCustom'); toast('自定义列已保存'); });
+  document.getElementById('importOk').addEventListener('click', () => { if (document.getElementById('uploadFile').hidden) { toast('请选择导入文件'); return; } closeModal('modalImport'); toast('导入成功'); });
+  document.getElementById('customOk').addEventListener('click', () => { applyColumns(); closeModal('modalCustom'); toast('自定义列已保存'); });
   document.getElementById('uploadBox').addEventListener('click', () => {
-    document.getElementById('uploadName').textContent = '已选择：转运人员薪资导入.xlsx';
+    document.getElementById('uploadName').textContent = '转运人员薪资-操作大票提成.xlsx';
+    document.getElementById('uploadFile').hidden = false;
   });
   document.querySelectorAll('.modal-mask').forEach((mask) => {
     mask.addEventListener('click', (e) => { if (e.target === mask) mask.classList.remove('show'); });
   });
+
+
+  function closeSelects(except) {
+    document.querySelectorAll('.proto-select').forEach(el => {
+      if (el !== except) { el.classList.remove('is-open'); el.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  function paintSelect(el) {
+    const values = el._values || [];
+    const multiple = el.classList.contains('is-multiple');
+    const target = el.querySelector('.select-values');
+    target.replaceChildren();
+    if (!values.length) { const placeholder = document.createElement('span'); placeholder.className = 'placeholder'; placeholder.textContent = '请选择'; target.appendChild(placeholder); }
+    values.forEach(value => {
+      const item = document.createElement('span'); item.className = multiple ? 'proto-tag' : 'single-value';
+      const text = document.createElement('span'); text.className = 'tag-text'; text.textContent = value; item.appendChild(text);
+      if (multiple) { const x = document.createElement('span'); x.className = 'tag-close'; x.textContent = '×'; x.addEventListener('click', event => { event.stopPropagation(); el._values = values.filter(v => v !== value); paintSelect(el); }); item.appendChild(x); }
+      target.appendChild(item);
+    });
+    el.classList.toggle('has-value', values.length > 0);
+    el.querySelectorAll('.proto-option').forEach(option => { const selected = values.includes(option.dataset.value); option.classList.toggle('is-selected', selected); option.setAttribute('aria-selected', String(selected)); });
+  }
+  document.querySelectorAll('.proto-select').forEach(el => {
+    el._values = el.dataset.default ? [el.dataset.default] : []; paintSelect(el);
+    el.addEventListener('click', event => {
+      if (event.target.closest('.clear-x')) { el._values = []; paintSelect(el); return; }
+      const option = event.target.closest('.proto-option');
+      if (option) {
+        const value = option.dataset.value;
+        if (el.classList.contains('is-multiple')) { el._values = el._values.includes(value) ? el._values.filter(v => v !== value) : [...el._values, value]; }
+        else { el._values = [value]; closeSelects(); }
+        paintSelect(el); return;
+      }
+      const open = !el.classList.contains('is-open'); closeSelects(el); el.classList.toggle('is-open', open); el.setAttribute('aria-expanded', String(open));
+    });
+    el.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); el.click(); } });
+  });
+  document.addEventListener('click', event => { if (!event.target.closest('.proto-select')) closeSelects(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeSelects(); document.querySelectorAll('.modal-mask.show').forEach(el => el.classList.remove('show')); } });
+  function clearUpload() { document.getElementById('uploadFile').hidden = true; document.getElementById('uploadName').textContent = ''; }
+  document.getElementById('removeUpload').addEventListener('click', clearUpload);
+  document.getElementById('uploadBox').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } });
+  function applyColumns() {
+    document.querySelectorAll('#modalCustom label').forEach(label => {
+      const name = label.textContent.trim(); const visible = label.querySelector('input').checked;
+      document.querySelectorAll('[data-field]').forEach(cell => { if (cell.dataset.field === name) cell.hidden = !visible; });
+    });
+  }
 
   renderCount();
   renderDetail();
