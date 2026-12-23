@@ -763,6 +763,16 @@
       display: flex;
       flex-direction: column;
     }
+    .proto-modal.is-md:has(.re-impact){width:min(540px,94vw)}
+    .re-impact{margin:12px 0 18px;padding:8px 16px;background:#f5f8fd;font-variant-numeric:tabular-nums}
+    .re-impact>div{display:flex;justify-content:space-between;padding:3px 0}
+    .re-impact>div:nth-child(3){border-bottom:1px solid var(--border);margin-bottom:6px;padding-bottom:8px}
+    .proto-modal.is-lg:has(.recompare){width:96vw;max-width:96vw}
+    .recompare:not(.with-check) :is(td,th):nth-child(n+18):nth-child(-n+23), .recompare.with-check :is(td,th):nth-child(n+19):nth-child(-n+24){background:#eef6ff}
+    @media(min-width:1000px){
+      :is(.log-grid,.recompare) :is(th,td)[style*="--offset"]{position:sticky;left:var(--offset);background:white;box-shadow:1px 0 var(--border)}
+      :is(.log-grid,.recompare) th[style*="--offset"]{background:#fafafa}
+    }
     .table-scroll {
       flex: 1;
       min-height: 0;
@@ -859,6 +869,13 @@
       pointer-events: none;
       box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .18);
     }
+    :is(.log-grid,.recompare) .col-sticky-edge::after {
+      top:-1px;bottom:-1px;width:14px;box-shadow:none;
+      background:linear-gradient(to right,rgba(26,54,90,.21),rgba(26,54,90,.07) 42%,transparent);
+      opacity:.62;transition:opacity .16s ease;
+    }
+    :is(.log-grid,.recompare).scrolled .col-sticky-edge::after{opacity:1}
+    @media(max-width:999px){:is(.log-grid,.recompare) .col-sticky-edge::after{display:none}}
     .data-table .col-sticky-right {
       position: sticky;
       right: 0;
@@ -882,6 +899,9 @@
       pointer-events: none;
       box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .18);
     }
+    .summary-grid .col-sticky-right:last-child::before{display:none}
+    .summary-grid .col-sticky-right:nth-last-child(2){right:var(--history-width);box-shadow:1px 0 var(--border)}
+    .summary-grid .col-sticky-right:nth-last-child(2)::before{top:-1px;bottom:-1px;width:14px;box-shadow:none;background:linear-gradient(to left,rgba(26,54,90,.21),rgba(26,54,90,.07) 42%,transparent)}
     .cell-placeholder { color: var(--text-secondary); }
 
     .pagination {
@@ -1173,18 +1193,18 @@
 .content-card{gap:14px}.content-tab{font-size:16px}.sub{display:flex;align-items:center;gap:10px}.sub button{border:0;background:#f3f5f8;padding:7px 20px;color:#485669;border-radius:4px}.sub .on{color:#0658d9;background:#eaf3ff;font-weight:600}
 button,.menu-item{cursor:pointer}.link{color:#0967d8;background:none;border:none;font:inherit}.data-table td{white-space:nowrap;padding:13px 14px}.data-table th{padding:12px 14px}.muted{color:#788799;font-size:13px}.ok{color:#008566}.warn{color:#bb5904}.blue{color:#0658d9}
 .proto-dropdown{min-width:180px;width:max-content;max-width:380px;z-index:90}.proto-option{cursor:pointer}.proto-select.is-open{z-index:50}.proto-select.off{background:#f5f5f5;pointer-events:none}.filter-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}.range-part{min-width:0;width:44%;font-size:12px!important}
-#mask{position:fixed;inset:0;background:#10203c66;display:grid;place-items:center;z-index:500}#mask:empty,#toast:empty{display:none}.proto-modal{overflow:visible;max-height:92vh;display:flex;flex-direction:column}.proto-modal-bd{overflow:auto;line-height:1.8}.proto-modal-bd:has(.proto-select){overflow:visible}.proto-form-label{flex:0 0 150px!important;width:150px!important}.proto-form-ctrl{min-width:0}.proto-form-ctrl input{width:100%}.proto-modal.is-lg{width:min(954px,94vw)}.proto-modal-ft{gap:10px}
-#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--dropdown-shadow);padding:12px 24px;z-index:800;border-radius:6px}
+#mask{position:fixed;inset:0;background:#10203c66;display:grid;place-items:center;z-index:1100}#mask:empty,#toast:empty{display:none}.proto-modal{overflow:visible;max-height:92vh;display:flex;flex-direction:column}.proto-modal-bd{overflow:auto;line-height:1.8}.proto-modal-bd:has(.proto-select){overflow:visible}.proto-form-label{flex:0 0 150px!important;width:150px!important}.proto-form-ctrl{min-width:0}.proto-form-ctrl input{width:100%}.proto-modal.is-lg{width:min(954px,94vw)}.proto-modal-ft{gap:10px}
+#toast{pointer-events:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--dropdown-shadow);padding:12px 24px;z-index:1200;border-radius:6px}
 .fixed-date{display:flex;align-items:center}.fixed-date span{white-space:nowrap;background:#f5f7fa;border:1px solid #d9d9d9;border-left:none;padding:0 12px;line-height:30px;color:#485669}.summary{padding:14px 18px;background:#f2f7fd;margin-bottom:16px;color:#254569}.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}.kv div{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px}.kv span{color:#65758a}.action-bar{align-items:center}.day-note{margin-left:auto;text-align:right}.action-bar:has(.day-note){row-gap:6px}.proto-modal .proto-dropdown{max-height:180px}.proto-modal .data-table{min-width:100%}.proto-modal:has(.data-table){width:min(1160px,96vw)}.proto-form-item{align-items:center}.proto-modal .proto-select{line-height:1.3}
 </style>
-<div id="mask"></div><div id="toast" role="status"></div>
+<style>.proto-auth .is-open>.proto-dropdown{display:block;z-index:150}.proto-auth:has(.is-open){z-index:100}.proto-auth-type{flex-basis:43%}.proto-auth-site input{text-overflow:ellipsis}.proto-auth .proto-dropdown{min-width:180px}.proto-auth.off{pointer-events:none;background:#eee}.proto-auth-site .proto-dropdown{left:auto;right:0}.proto-modal .table-scroll{max-height:320px}</style><div id="mask"></div><div id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),card=$('.content-card'),mask=$('#mask')
 let mode=0,focusRow=-1,timer
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
 $('#sidebarToggle').onclick=()=>$('#layout').classList.toggle('sidebar-collapsed')
 $('.menu-item').onclick=$('.page-tab').onclick=()=>go(0)
-const scopes=['始发分拨＋发错分拨＋目的分拨','始发分拨＋目的分拨','全国'],stations=['河北电商中心','萧山分拨中心','金华分拨中心','杭州分拨中心','宁波分拨中心','台州分拨中心','温州分拨中心'],fields=['始发分拨','发错分拨','目的分拨'],names=['汇总记录','子单明细','收费标准','最低加收重量']
+const scopes=['始发分拨＋发错分拨＋目的分拨','始发分拨＋目的分拨','全国'],stations=['河北电商中心','萧山分拨中心','金华分拨中心','杭州分拨中心','宁波分拨中心','台州分拨中心','温州分拨中心'],fields=['始发分拨','发错分拨','目的分拨'],names=['汇总记录','子单明细','收费标准','最低加收重量','发起重算','重算记录']
 const period=['2026-12-19 15:00:00','2026-12-31 14:59:59']
 const destinations=stations.slice(2)
 const configs=destinations.map((dest,i)=>[scopes[i===0||i===4?0:1],stations[0],i===0||i===4?stations[1]:'—',dest,...(i===0||i===4?['1.00','40%','60%']:['0.80','50%','50%']),...period])
@@ -1220,39 +1240,73 @@ b.classList.toggle('has-value',!!values.length)
 while(!b.firstElementChild.matches('.arrow'))b.firstElementChild.remove()
 b.insertAdjacentHTML('afterbegin',multi&&values.length?values.map(x=>'<span class="proto-tag"><span class="tag-text">'+x+'</span><span class="tag-close">×</span></span>').join('')+'<span class="clear-x">×</span>':'<span class="single-value">'+(values[0]||'')+'</span>')
 if(!multi||!a)closeMenus()
+
 if(b.dataset.id==='scope')setScope(scopes.indexOf(values[0]))
 }
 function range(){return '<div class="proto-range"><input class="range-part" type="date"><span class="range-sep">→</span><input class="range-part" type="date"></div>'}
 const input=(v='',type='text',id='')=>'<input class="proto-input" type="'+type+'" value="'+v+'" id="'+id+'">'
+const types=['直营分拨','非直营分拨','服务站','直营集配站','非直营集配站','智运中心','航空转运枢纽']
+function auth(){return '<div class="proto-auth">'+[types,stations].map((opts,i)=>'<div class="proto-auth-'+(i?'site':'type')+'" onclick="authPick(event,this)">'+(i?'<input readonly placeholder="请选择分拨">':'<span class="type-text" title="直营集配站、非直营集配站">直营集配站、非直营集配站</span>')+'<span class="arrow"></span><div class="proto-dropdown">'+opts.map((o,n)=>'<div class="proto-option '+(!i&&['直营集配站','非直营集配站'].includes(o)?'is-selected':'')+'"><span class="check"></span>'+o+'</div>').join('')+'</div></div>').join('')+'</div>'}
+function authPick(e,b){e.stopPropagation();const a=e.target.closest('.proto-option');if(!a){const open=b.classList.contains('is-open');closeMenus();if(!open)b.classList.add('is-open');return}
+a.classList.toggle('is-selected');const v=Array.from(b.querySelectorAll('.is-selected'),n=>n.textContent).join('、'),f=b.firstChild;f.title=v;if(f.tagName==='INPUT')f.value=v;else f.textContent=v||'请选择类型'}
 function filters(){let f=mode<2?['入库日期',...fields,mode?'子单号':'承担费用的网点']:['配置范围',...fields,'生效时间']
+if(mode===4)f=['入库日期',...fields,'变更类型']
+if(mode===5)f=['重算时间','入库日期',...fields,'变更类型','重算结果','财务处理方式','重算人','重算任务号','交易流水号']
 if(mode===0)f.push('业务处理状态','财务扣费结果','交易流水号')
-if(mode===1)f.push('装车交接单号')
-return f.map(k=>'<div class="filter-item"><span class="filter-label" title="'+k+'">'+k+'</span><div class="filter-control-wrap">'+(k==='财务扣费结果'?pick(['全部','扣费成功','扣费失败'],false,'全部'):k==='业务处理状态'?pick([...new Set(rows.map(r=>r[7]))],true):fields.includes(k)?pick(stations,true):k=='配置范围'?pick(scopes,true):k.includes('时间')||k.includes('日期')?range():input())+'</div></div>').join('')}
+if(mode===1)f.push('上一个分拨装车交接单号')
+return f.map(k=>'<div class="filter-item"><span class="filter-label" title="'+k+'">'+k+'</span><div class="filter-control-wrap">'+(k==='变更类型'?pick(changeTypes,true):k==='重算人'?pick(['当前用户','业务人员甲','业务人员乙'],true):k==='财务处理方式'?pick(methods,true):k==='重算结果'?pick(['处理中','成功','失败'],true):k==='始发分拨'?auth():k==='财务扣费结果'?pick(['全部','扣费成功','扣费失败'],false,'全部'):k==='业务处理状态'?pick([...new Set(rows.map(r=>r[7]))],true):fields.includes(k)?pick(stations,true):k=='配置范围'?pick(scopes,true):k.includes('时间')||k.includes('日期')?range():input())+'</div></div>').join('')}
 
 const link=(x,fn)=>'<button class="link" onclick="'+fn+'">'+x+'</button>'
 const selected=()=>all('.row-check:checked').map(x=>+x.value)
 function table(head,data,checks=false){return '<table class="data-table"><thead><tr>'+(checks?'<th class="col-checkbox"><input type="checkbox" id="every" onchange="check(this.checked)"></th>':'')+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,i)=>'<tr>'+(checks?'<td class="col-checkbox"><input type="checkbox" class="row-check" value="'+i+'" onchange="check()"></td>':'')+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
-function check(v){let boxes=all('.row-check');if(v!==undefined)boxes.forEach(x=>x.checked=v)
+function check(v){let boxes=all('.row-check:not(:disabled)');if(v!==undefined)boxes.forEach(x=>x.checked=v)
 let n=selected().length;$('#every').checked=n===boxes.length;$('#every').indeterminate=n>0&&n<boxes.length;$('#count').textContent='已选 '+n+' 条'}
 card.addEventListener('dblclick',e=>{
  if(mode!==0||e.target.closest('.col-checkbox,button,input'))return
  const row=e.target.closest('.table-area tbody tr')
  if(row)go(1,row.sectionRowIndex)
 })
+const expected=[[40,60],[36,36],[14,14],[0,0],[40,60],[40,40],[40,60],[40,40]]
+const money=v=>v==null?'—':Number(v).toFixed(2)
+const actual=r=>r[7]==='已免收'?['0.00','0.00']:[money(r[11]),money(r[12])]
+const shares={4:[[36,14.4,21.6],[44,17.6,26.4]],5:[[0,0,0],[0,0,0]],6:[[40,16,24],[60,24,36]],7:[[32,16,16],[48,24,24]]}
+const actualLabels=['实际加收（元）','实际乱转货操作费（元）','实际乱转货中转费（元）']
+const expectedLabels=['预计乱转货操作费（元）','预计乱转货中转费（元）']
 function go(m,i=-1){
-mode=m;focusRow=i;let h,d,actions=[],base=m<2?0:2
+mode=m;focusRow=i;let h,d,actions=[],base=m<2?0:m<4?2:4
 if(!m){
-h=['入库日期',...fields,'规定路由','子单数量','计费重量 (kg)','预计加收 (元)','乱转货操作费 (元)','乱转货中转费 (元)','业务处理状态','承担费用的网点','最低加收重量 (kg)','单价 (元/kg)','减免金额 (元)','实际加收 (元)','减免原因','免收原因','处理人','处理时间','财务扣费结果','交易流水号','操作']
-d=rows.map((r,j)=>[...line(r),r[1]+'-'+r[2],r[3].length,r[3].reduce((a,b)=>a+b),r[6],r[11]??'—',r[12]??'—','<span class="'+(j<2?'blue':j<4?'warn':'ok')+'">'+r[7]+'</span>',net(r),r[4]??'不限',r[5]??'—',r[9]??'—',r[10]??'—',r[13]??'—',r[14]??'—',...handlerInfo(j),resultOf(r),voucher(j),link('费用详情','detail('+j+')')])
+h=['入库日期',...fields,'规定路由','子单数量','计费重量 (kg)','预计加收（元）',...expectedLabels,'业务处理状态','承担费用的网点','最低加收重量 (kg)','单价 (元/kg)','减免金额 (元)',...actualLabels,'减免原因','免收原因','处理人','处理时间','财务扣费结果','交易流水号','重算后交易流水号','操作','重算记录']
+d=rows.map((r,j)=>[...line(r),r[1]+'-'+r[2],r[3].length,r[3].reduce((a,b)=>a+b),r[6],...expected[j].map(money),'<span class="'+(r[7]==='待处理'?'blue':j<4?'warn':'ok')+'">'+r[7]+'</span>',net(r),r[4]??'不限',r[5]??'—',r[9]??'—',r[10]??'—',...actual(r),r[13]??'—',r[14]??'—',...handlerInfo(j),resultOf(r),originalNo(j),recalcNo(j),link('费用详情','detail('+j+')'),link('查看','go(5,'+j+')')])
 actions=['加收','部分减免','免收','导出']
 }else if(m===1){
-h=['入库时间',...fields,'规定路由','子单号','计费重量 (kg)','承担费用的网点','入库方式','上一个分拨','规定下一站','装车交接单号','交接单下一站']
-d=rows.flatMap((r,j)=>i>=0&&j!==i?[]:r[3].map((w,k)=>[k?'2026-12-'+(Number(r[0])+1)+' 10:30:00':line(r)[0]+' 15:20:00',...line(r).slice(1),r[1]+'-'+r[2],childIds[j][k],w,net(r),k?'自动调整入库':'实际操作入库',line(r)[1],r[2],handoverIds[j][k],line(r)[2]]))
+h=['入库时间',...fields,'规定路由','子单号','计费重量（kg）',...actualLabels,'承担费用的网点','入库方式','上一个分拨','规定下一站','上一个分拨装车交接单号','上一个分拨装车交接单下一站']
+d=rows.flatMap((r,j)=>i>=0&&j!==i?[]:r[3].map((w,k)=>[k?'2026-12-'+(Number(r[0])+1)+' 10:30:00':line(r)[0]+' 15:20:00',...line(r).slice(1),r[1]+'-'+r[2],childIds[j][k],w,...(shares[j]?.[k]||[null,null,null]).map(money),net(r),k?'自动调整入库':'实际操作入库',line(r)[1],r[2],handoverIds[j][k],line(r)[2]]))
+}else if(m===4){
+;[h,d]=comparisonData(reCases)
+actions=['重算']
+}else if(m===5){
+visibleLogs=logs.filter(x=>i<0||x.id===i)
+h=logHeaders;d=visibleLogs.map(logRow);actions=['重新执行','导出']
 }else{
 h=['配置范围',...fields,...(m===2?['每公斤加收单价（元）','乱转货操作费比例','乱转货中转费比例']:['最低加收重量 (kg)']),'生效时间','变更记录']
 d=(m===2?configs:limits).map((c,j)=>[...c.slice(0,-2),c.slice(-2).join(' ～ '),link('查看','changes('+j+')')])
 actions=['新增','编辑','导出']}
-card.innerHTML='<section class="filter-area"><div class="filter-grid">'+filters()+'</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="toast(\'查询完成\')">查询</button></div></section><nav class="content-tabs">'+['费用管理','标准维护'].map((t,j)=>'<div class="content-tab '+(base===j*2?'active':'')+'" onclick="go('+j*2+')">'+t+'</div>').join('')+'</nav><div class="sub">'+names.slice(base,base+2).map((t,j)=>'<button class="'+(m===base+j?'on':'')+'" onclick="go('+(base+j)+')">'+t+'</button>').join('')+'</div><section class="action-bar">'+(m===1?'<button class="btn-action" onclick="act(3)">导出</button>'+link('‹ 返回汇总记录','go(0)')+(i>=0?line(rows[i]).join('　/　')+'　'+link('查看全部子单','go(1)'):''):actions.map((t,j)=>'<button class="btn-action '+(!j?'primary':'')+'" onclick="act('+j+')">'+t+'</button>').join('')+'<span id="count" class="muted">已选 0 条</span>')+(m<2?'<span class="muted day-note">备注：每个入库日期的统计时段为当日 15:00:00 至次日 14:59:59。</span>':'')+'</section><section class="table-area"><div class="table-scroll">'+table(h,d,m!==1)+'</div><div class="pagination">共 '+d.length+' 条　<button class="page-btn disabled" disabled>‹</button><button class="page-btn active">1</button><button class="page-btn disabled" disabled>›</button></div></section>'}
+card.innerHTML='<section class="filter-area"><div class="filter-grid">'+filters()+'</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="toast(\'查询完成\')">查询</button></div></section><nav class="content-tabs">'+['费用管理','标准维护','重算'].map((t,j)=>'<div class="content-tab '+(base===j*2?'active':'')+'" onclick="go('+j*2+')">'+t+'</div>').join('')+'</nav><div class="sub">'+names.slice(base,base+2).map((t,j)=>'<button class="'+(m===base+j?'on':'')+'" onclick="go('+(base+j)+')">'+t+'</button>').join('')+'</div><section class="action-bar">'+(m===1?'<button class="btn-action" onclick="act(3)">导出</button>'+link('‹ 返回汇总记录','go(0)')+(i>=0?line(rows[i]).join('　/　')+'　'+link('查看全部子单','go(1)'):''):actions.map((t,j)=>'<button class="btn-action '+(!j?'primary':'')+'" onclick="act('+j+')">'+t+'</button>').join('')+'<span id="count" class="muted">已选 0 条</span>')+(m===5?(i>=0?link('‹ 返回汇总记录','go(0)')+line(rows[i]).join(' / ')+'　'+link('查看全部记录','go(5)'):'<span class="muted day-note">仅失败记录可重新执行。交易流水号可查原交易、对冲交易和新交易。</span>'):m===4?'<span class="muted day-note">浅蓝色列为重算后金额，勾选记录后点击“重算”确认处理范围。</span>':m<2?'<span class="muted day-note">备注：每个入库日期的统计时段为当日 15:00:00 至次日 14:59:59。</span>':'')+'</section><section class="table-area"><div class="table-scroll">'+table(h,d,m!==1)+'</div><div class="pagination">共 '+d.length+' 条　<button class="page-btn disabled" disabled>‹</button><button class="page-btn active">1</button><button class="page-btn disabled" disabled>›</button></div></section>'
+if(m===5){
+ all('.row-check').forEach((el,j)=>el.disabled=visibleLogs[j].result!=='失败')
+ $('#every').disabled=!visibleLogs.some(x=>x.result==='失败')
+ const box=card.querySelector('.table-scroll');box.classList.add('log-grid');pinComparison(box.querySelector('table'),2)
+ if(!d.length)box.insertAdjacentHTML('beforeend','<p class="summary">该汇总记录暂无重算记录</p>')
+}
+if(m===0){
+ const box=card.querySelector('.table-scroll'),grid=box.querySelector('table')
+ box.classList.add('log-grid','summary-grid')
+ for(const row of grid.rows)for(const cell of Array.from(row.cells).slice(-2))cell.classList.add('col-sticky-right')
+ box.style.setProperty('--history-width',grid.rows[0].lastElementChild.getBoundingClientRect().width+'px')
+ pinComparison(grid,5)
+}
+if(m===4){const box=card.querySelector('.table-scroll');box.classList.add('recompare','with-check');pinComparison(box.querySelector('table'),5)}
+}
 function resetFilters(){$('.filter-grid').innerHTML=filters();toast('已重置')}
 function hide(){mask.innerHTML=''}
 mask.onclick=e=>{if(e.target===mask)hide()}
@@ -1262,24 +1316,26 @@ function modal(title,body,label='',fn,wide=true){
 submit=fn;mask.innerHTML='<div role="dialog" class="proto-modal '+(wide?'is-lg':'is-md')+'"><div class="proto-modal-hd"><span class="proto-modal-title">'+title+'</span><span class="proto-modal-close" onclick="hide()">×</span></div><div class="proto-modal-bd">'+body+'</div><div class="proto-modal-ft"><button class="btn" onclick="hide()">'+(label?'取消':'关闭')+'</button>'+(label?'<button class="btn btn-primary" onclick="submit()">'+label+'</button>':'')+'</div></div>'}
 function done(msg){hide();check(false);toast(msg)}
 function detail(i){
-let r=rows[i],v=['承担费用的网点','子单数量','计费重量 (kg)','最低加收重量 (kg)','每公斤加收单价（元）','预计加收金额 (元)','减免金额 (元)','实际加收金额 (元)','减免原因','免收原因','业务处理状态','处理人','处理时间','财务扣费结果','交易流水号','乱转货操作费 (元)','乱转货中转费 (元)','收费标准来源','最低加收重量来源'],a=[net(r),r[3].length,r[3].reduce((x,y)=>x+y),r[4]??'不限',r[5],r[6],r[9],r[10],r[13],r[14],r[7],...handlerInfo(i),resultOf(r),voucher(i),r[11],r[12],r[5]?configs[destinations.indexOf(r[2])][0]:'未匹配',r[4]?scopes[1]:'未匹配']
+let r=rows[i],v=['承担费用的网点','子单数量','计费重量 (kg)','最低加收重量 (kg)','每公斤加收单价（元）','预计加收金额 (元)',...expectedLabels,'减免金额 (元)',...actualLabels,'减免原因','免收原因','业务处理状态','处理人','处理时间','财务扣费结果','交易流水号','收费标准来源','最低加收重量来源'],a=[net(r),r[3].length,r[3].reduce((x,y)=>x+y),r[4]??'不限',r[5],r[6],...expected[i].map(money),r[9],r[10],...actual(r),r[13],r[14],r[7],...handlerInfo(i),resultOf(r),voucher(i),r[5]?configs[destinations.indexOf(r[2])][0]:'未匹配',r[4]?scopes[1]:'未匹配']
 modal('费用详情','<div class="summary">'+line(r).join('　/　')+'</div><div class="kv">'+v.map((x,j)=>'<div><span>'+x+'</span>'+(a[j]??'—')+'</div>').join('')+'</div>')}
 const form=(l,c)=>'<div class="proto-form-item"><span class="proto-form-label">'+l+'</span><div class="proto-form-ctrl">'+c+'</div></div>'
 function act(j){
 if(mode<2&&j===3)return toast(names[mode]+'导出任务已提交')
 let ids=selected()
+if(mode===5)return j?toast('重算记录导出任务已提交'):retryLogs(ids)
+if(mode===4)return confirmRe(ids)
 if(mode>1){
 if(j===2)return toast(names[mode]+'导出任务已提交')
 if(j&&ids.length!==1)return toast('请选择一条配置编辑')
 
 return edit(j?ids[0]:-1)}
 if(!ids.length)return toast('请先选择汇总记录')
-if(ids.some(i=>i>1))return toast('所选记录包含：'+ids.filter(i=>i>1).map(i=>rows[i][7]).join('、'))
+if(ids.some(i=>rows[i][7]!=='待处理'))return toast('所选记录包含：'+ids.filter(i=>rows[i][7]!=='待处理').map(i=>rows[i][7]).join('、'))
 const previewCols=j===1?['减免金额 (元)','实际加收金额 (元)']:[]
 let body=table(['入库日期',...fields,'承担费用的网点','预计加收金额 (元)',...previewCols],ids.map(i=>[...line(rows[i]),net(rows[i]),rows[i][6],...(j===1?['<span class="cut">—</span>','<strong class="after">—</strong>']:[])]))+'<br>'
 if(ids.length>1){
- const totals=['合计加收金额：172.00 元','减免前预计加收合计：172.00 元','合计免收金额：172.00 元']
- body+='<div class="summary">已选 '+ids.length+' 条　　合计计费重量：190 kg　　<strong>'+totals[j]+'</strong></div>'
+ const totals=['合计加收金额：','减免前预计加收合计：','合计免收金额：'].map(label=>label+money(ids.reduce((n,i)=>n+Number(rows[i][6]),0))+' 元')
+ body+='<div class="summary">已选 '+ids.length+' 条　　合计计费重量：'+ids.flatMap(i=>rows[i][3]).reduce((a,b)=>a+b,0)+' kg　　<strong>'+totals[j]+'</strong></div>'
 }
 if(j===2)body+=form('免收原因（选填）',input())
 if(j===1)body+=form('减免方式','<label><input style="width:auto" type="radio" name="way" checked onchange="unit(this)"> 按金额</label>　<label><input style="width:auto" type="radio" name="way" onchange="unit(this)"> 按比例</label>')+form('<span id="unit">减免金额 (元)</span>',input('','number','discount'))+form('减免原因（选填）',input('','text','discountReason'))
@@ -1325,5 +1381,91 @@ done('已保存')})
 setScope(s)
 if(mode===2)for(let [x,y] of [['op','tr'],['tr','op']])$('#'+x).oninput=e=>$('#'+y).value=e.target.value===''?'':+(100-e.target.value).toFixed(10)
 }
+
+const changeTypes=['加收标准调整','最低加收重量调整','两项同时调整']
+function thresholdCells(x){
+ const r=rows[x.id],w=r[3].reduce((a,b)=>a+b),prev=x.oldLimit??r[4],next=x.limit??prev
+ const kind=prev===next?0:Number(r[5])===Number(x.price)?1:2
+ return [changeTypes[kind],w,prev,next,(w>=prev?'达标':'未达标')+' → '+(w>=next?'达标':'未达标')]
+}
+const reCases=[
+ {estimate:[36,54],id:4,rule:'按金额减免 20 元',price:'0.90',before:80,after:70,cut:20,op:28,tr:42},
+ {estimate:[45,45],id:5,limit:90,rule:'整条免收',price:'0.90',before:0,after:0,cut:90,op:0,tr:0},
+ 
+ {estimate:[14,14],id:2,oldLimit:80,limit:30,rule:'未减免',price:'0.80',before:null,after:null,cut:null,op:null,tr:null},
+ {estimate:[40,60],id:6,limit:110,rule:'未减免',price:'1.00',before:100,after:0,cut:0,op:0,tr:0}]
+function actionFor(x){
+ if(x.rule==='整条免收')return '保留免收'
+ const [,w,oldLimit,newLimit]=thresholdCells(x)
+ if(w<newLimit)return x.before>0?'只对冲原交易':'不扣费'
+ if(w<oldLimit)return '转待处理，暂不扣费'
+ return '先对冲再生成'
+}
+function comparisonData(set){
+ const fees=prefix=>['预计加收','预计乱转货操作费','预计乱转货中转费','实际加收','实际乱转货操作费','实际乱转货中转费'].map(name=>prefix+name+'（元）')
+ const cols=['入库日期',...fields,'子单数量','计费重量（kg）','业务处理状态','原加收单价（元/kg）','现加收单价（元/kg）','原最低加收重量（kg）','现最低加收重量（kg）',...fees('原'),...fees('现'),'变更类型','达标变化','原减免方式','现减免金额（元）','实际加收差额（元）','财务处理','财务扣费结果','原交易流水号']
+ return [cols,set.map(x=>{
+  const r=rows[x.id],[kind,w,prev,next,change]=thresholdCells(x)
+  return [...line(r),r[3].length,w,r[7],r[5],x.price,prev,next,r[6],...expected[x.id].map(money),money(x.before),...actual(r),money(Number(x.price)*w),...x.estimate.map(money),money(x.after),money(x.op),money(x.tr),kind,change,x.rule,money(x.cut),x.after==null?'—':money(x.after-x.before),actionFor(x),resultOf(r),voucher(x.id)||'—']
+ })]
+}
+function confirmRe(ids){
+ if(!ids.length)return toast('请选择需要重算的汇总记录')
+ const set=ids.map(i=>reCases[i]),sum=k=>set.reduce((n,x)=>n+(x[k]??0),0)
+ const diff=sum('after')-sum('before')
+ const counts=new Map()
+ for(const x of set){const label=actionFor(x);counts.set(label,(counts.get(label)||0)+1)}
+ const labels={'先对冲再生成':'对冲后重新扣费','只对冲原交易':'仅对冲原交易','转待处理，暂不扣费':'转为待处理'}
+ const lines=[['原实际加收金额',money(sum('before'))+' 元'],['重算后实际加收金额',money(sum('after'))+' 元'],['实际加收差额','<strong>'+money(diff)+' 元</strong>'],...[...counts].map(([k,n])=>[labels[k]||k,n+' 条'])]
+ const body='<p>本次已选 <strong>'+set.length+' 条</strong>记录，请确认重算影响。</p><div class="re-impact">'+lines.map(([k,v])=>'<div><span>'+k+'</span><span>'+v+'</span></div>').join('')+'</div>'+form('重算原因（选填）',input('','text','reason'))+'<div class="muted">确认后将按重算结果执行财务处理。转为待处理的记录不计入实际加收金额，业务确认加收后才扣费。</div>'
+ modal('确认重算',body,'确认重算',()=>submitRe(set),false)
+ $('#reason').placeholder='请输入重算原因（选填）'
+}
+function pinComparison(grid,count){
+ const box=grid.parentElement
+ for(const row of grid.rows)row.cells[count-1].classList.add('col-sticky-edge')
+ box.onscroll=()=>box.classList.toggle('scrolled',box.scrollLeft>0)
+ Array.from(grid.rows[0].cells).slice(0,count).forEach((cell,i)=>{
+  const left=(cell.getBoundingClientRect().left-grid.getBoundingClientRect().left)+'px'
+  for(const row of grid.rows)row.cells[i].style.setProperty('--offset',left)
+ })
+}
+const methods=['对冲后重新扣费','仅对冲原交易','转为待处理','保留免收']
+const headers=comparisonData([])[0]
+const logHeaders=['重算任务号','重算时间','重算人','重算原因','重算结果',...headers.slice(0,6),'承担费用的网点','业务处理状态','变更类型',...headers.slice(7,23),'减免方式','减免金额（元）','实际加收差额（元）','财务处理方式','原交易流水号','对冲交易流水号','新交易流水号','对冲结果','重新扣费结果','失败原因']
+let visibleLogs=[]
+function makeLog(x,batch){
+ const r=comparisonData([x])[1][0],method=x.rule==='整条免收'?methods[3]:x.after==null?methods[2]:x.after===0?methods[1]:methods[0],finance=methods.slice(0,2).includes(method)
+ return {...batch,id:x.id,r,site:net(rows[x.id]),method,result:finance?'处理中':'成功',state:x.after==null?'待处理':r[6],rev:finance?'处理中':'—',charge:'—',reverse:'—',fresh:'—',cause:'—'}
+}
+function logRow(x){
+ const r=x.r,safe=document.createElement('span');safe.textContent=x.reason||'—'
+ return [x.batch,x.time,x.user,safe.outerHTML,x.result,...r.slice(0,6),x.site,r[6],r[23],...r.slice(7,23),...r.slice(25,28),x.method,r.at(-1),x.reverse,x.fresh,x.rev,x.charge,x.cause]
+}
+const sample={batch:'CS20261222002',time:'2026-12-22 17:10:00',user:'业务人员乙',reason:'调整加收标准及最低加收重量'}
+const logs=[{...makeLog(reCases[3],sample),rev:'失败',result:'失败',cause:'对冲失败，未生成对冲交易'},
+ {...makeLog(reCases[0],sample),rev:'成功',reverse:'ZT20261222031',charge:'失败',result:'失败',cause:'重新扣费失败，未生成新交易'},
+ makeLog(reCases[1],sample)]
+const prior=makeLog({...reCases[3],limit:80,price:'1.00',before:120,after:100,op:40,tr:60},{...sample,batch:'CS20261222001',time:'2026-12-22 16:30:00',user:'业务人员甲',reason:'加收标准调整'})
+prior.r[7]='1.20';prior.r[23]=changeTypes[0];prior.r.splice(11,6,'120.00','48.00','72.00','120.00','48.00','72.00');prior.r[30]='ZT20261220001'
+logs.push({...prior,result:'成功',rev:'成功',charge:'成功',reverse:'ZT20261222030',fresh:voucher(6)})
+function originalNo(id){return logs.filter(x=>x.id===id).at(-1)?.r.at(-1).replace(/^—$/,'')||voucher(id)}
+function recalcNo(id){return logs.find(x=>x.id===id&&x.charge==='成功')?.fresh||''}
+function submitRe(set){
+ const batch={batch:'CS'+Date.now(),time:new Date().toLocaleString('sv-SE'),user:'当前用户',reason:$('#reason').value.trim()}
+ logs.unshift(...set.map(x=>makeLog(x,batch)))
+ set.filter(x=>x.after==null).forEach(x=>{rows[x.id][4]=x.limit;rows[x.id][7]='待处理';reCases.splice(reCases.indexOf(x),1)})
+ hide();go(5);toast('重算任务已提交')
+}
+function retryLogs(ids){
+ const list=ids.map(i=>visibleLogs[i])
+ if(!list.length)return toast('请选择重算失败的记录')
+ if(list.some(x=>x.result!=='失败'||!(x.rev==='失败'||(x.rev==='成功'&&x.charge==='失败'))))return toast('请先核实财务交易结果')
+ const n=list.filter(x=>x.rev==='失败').length
+ modal('确认重新执行','已选 '+list.length+' 条失败记录。<div class="summary">重新对冲：'+n+' 条，成功后按原处理方式继续。<br>仅重新扣费：'+(list.length-n)+' 条，不重复对冲。</div>', '确认重新执行',()=>{
+ list.forEach(x=>{if(x.rev==='失败')x.rev='处理中';else x.charge='处理中';x.result='处理中';x.cause='—'})
+ hide();go(5,focusRow);toast('已提交重新执行')},false)
+}
+
 go(0)
 </script></body></html>
