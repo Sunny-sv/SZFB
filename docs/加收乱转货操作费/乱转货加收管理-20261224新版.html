@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>乱转货加收管理 · 数智分拨</title>
+  <title>运营加收管理 · 数智分拨</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1144,7 +1144,7 @@
       <span class="brand-full">数智分拨 <span class="brand-sep">DLC</span></span>
       <span class="brand-mini">DLC</span>
     </div>
-    <nav class="sidebar-menu"><div class="menu-item active"><span class="menu-icon">▤</span><span class="menu-label">乱转货加收管理</span></div></nav>
+    <nav class="sidebar-menu"><div class="menu-item active"><span class="menu-icon">▤</span><span class="menu-label">运营加收管理</span></div></nav>
   </aside>
 
   <div class="main-container">
@@ -1155,7 +1155,7 @@
         </svg>
       </div>
       <div class="page-tabs" id="pageTabs">
-        <div class="page-tab active">乱转货加收管理</div></div><div class="top-right">
+        <div class="page-tab active">运营加收管理</div></div><div class="top-right">
         <span class="icon-btn" title="菜单引导页">
           <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
         </span>
@@ -1237,14 +1237,38 @@ function modal(title,body,label='',fn,wide=true){
 submit=fn;mask.innerHTML='<div role="dialog" class="proto-modal '+(wide?'is-lg':'is-md')+'"><div class="proto-modal-hd"><span class="proto-modal-title">'+title+'</span><span class="proto-modal-close" onclick="hide()">×</span></div><div class="proto-modal-bd">'+body+'</div><div class="proto-modal-ft"><button class="btn" onclick="hide()">'+(label?'取消':'关闭')+'</button>'+(label?'<button class="btn btn-primary" onclick="submit()">'+label+'</button>':'')+'</div></div>'}
 const form=(l,c)=>'<div class="proto-form-item"><span class="proto-form-label">'+l+'</span><div class="proto-form-ctrl">'+c+'</div></div>'
 const nets=['一级网点 A','一级网点 B','一级网点 C'],levels=['错发分拨＋目的分拨','错发分拨＋目的省区','错发省区＋目的分拨','错发省区＋目的省区'],areas=['浙江省区','安徽省区','江苏省区'],sites=['萧山分拨中心','杭州分拨中心'],ends=['金华分拨中心','合肥分拨中心','台州分拨中心']
-const titles=['汇总记录','子单明细','混装加收','加收标准','待补算','补算记录']
+const titles=['汇总记录','子单明细','乱装货管理','加收维护','待补算','补算记录']
 const items=[
-['12-23',0,0,levels[0],'0.06','120','7.20','扣费成功'],
+['12-23',0,0,levels[0],'0.06','120','7.20','待处理'],
 ['12-23',1,1,'—','—','85','—','未匹配标准'],
-['12-23',2,2,levels[1],'0.04','160','6.40','扣费成功'],
+['12-23',2,2,levels[1],'0.04','160','6.40','待处理'],
+['12-23',1,2,levels[1],'0.04','250','10.00','扣费失败'],
+['12-23',2,0,levels[0],'0.06','50','3.00','扣费成功'],
+['12-22',0,0,levels[0],'0.06','120','7.20','待处理'],
 ['12-22',1,0,levels[0],'0.06','100','6.00','扣费成功'],
+['12-22',2,2,levels[1],'0.04','260','10.40','待处理'],
+['12-22',0,2,levels[1],'0.04','60','2.40','扣费失败'],
+['12-22',2,0,levels[0],'0.06','130','7.80','扣费成功'],
 ['12-21',0,0,levels[0],'0.06','90','5.40','扣费失败'],
-['12-20',2,2,levels[1],'0.04','60','2.40','扣费失败']]
+['12-21',1,0,levels[0],'0.06','270','16.20','扣费成功'],
+['12-21',2,2,levels[1],'0.04','70','2.80','待处理'],
+['12-21',0,2,levels[1],'0.04','140','5.60','扣费失败'],
+['12-21',2,0,levels[0],'0.06','210','12.60','扣费成功'],
+['12-20',0,0,levels[0],'0.06','280','16.80','待处理'],
+['12-20',1,0,levels[0],'0.06','80','4.80','扣费成功'],
+['12-20',2,2,levels[1],'0.04','60','2.40','扣费失败'],
+['12-20',0,2,levels[1],'0.04','220','8.80','扣费失败'],
+['12-20',2,0,levels[0],'0.06','290','17.40','扣费成功'],
+['12-19',0,0,levels[0],'0.06','90','5.40','待处理'],
+['12-19',1,0,levels[0],'0.06','160','9.60','扣费成功'],
+['12-19',2,2,levels[1],'0.04','230','9.20','待处理'],
+['12-19',0,2,levels[1],'0.04','300','12.00','扣费失败'],
+['12-19',2,0,levels[0],'0.06','100','6.00','扣费成功'],
+['12-18',0,0,levels[0],'0.06','170','10.20','待处理'],
+['12-18',1,0,levels[0],'0.06','240','14.40','扣费成功'],
+['12-18',2,2,levels[1],'0.04','40','1.60','待处理'],
+['12-18',0,2,levels[1],'0.04','110','4.40','扣费失败'],
+['12-18',2,0,levels[0],'0.06','180','10.80','扣费成功']]
 const dimensions={'错发分拨':sites,'目的分拨':ends,'错发省区':areas,'目的省区':areas}
 const staff=['业务人员甲','业务人员乙','业务人员丙','当前用户']
 const ruleNo=i=>'JS202612'+String(i+1).padStart(4,'0')
@@ -1266,41 +1290,108 @@ revisions.push([addedRule])
 const backFilters=['入库日期','网点名称','错发（收入）分拨','目的分拨']
 const backHeads=['入库日期','网点名称','错交（收入）分拨','目的分拨','子单数量','总结算重量（kg）','总加收费用（元）','加收乱转货操作费（元）','加收乱转货转运费（元）','加收价格（元/kg）','加收标准编号','交易流水号']
 const backSample=[...fee(1).slice(0,4),'1','85','4.25','1.25','3.00','0.05',ruleNo(4),'—']
-const summaryHeads=['入库日期','网点名称','错交(收入)分拨','目的分拨','处理状态','子单数量','总结算重量(kg)','总加收费用（元）','加收乱转货操作费（元）','加收乱转货转运费（元）','加收价格（元/kg）','加收标准编号','财务加收结果','交易流水号']
-const phases=['已处理','未匹配标准','已处理','已处理','已处理','已处理']
-const parts=[['2.20','5.00'],['—','—'],['2.40','4.00'],['2.00','4.00'],['1.40','4.00'],['0.80','1.60']]
-
-
+const summaryHeads=['入库日期','网点名称','错交(收入)分拨','目的分拨','处理状态','子单数量','总结算重量(kg)','总加收费用（元）','加收乱转货操作费（元）','加收乱转货转运费（元）','加收价格（元/kg）','加收标准编号','财务加收结果','交易单号','加收确认人','加收确认时间']
+const confirmations={"3": ["业务人员甲", "2026-12-24 16:03:00"], "4": ["业务人员乙", "2026-12-24 16:04:00"], "6": ["业务人员甲", "2026-12-23 16:15:00"], "8": ["业务人员丙", "2026-12-23 16:08:00"], "9": ["业务人员甲", "2026-12-23 16:09:00"], "10": ["业务人员乙", "2026-12-22 16:30:00"], "11": ["业务人员丙", "2026-12-22 16:11:00"], "13": ["业务人员乙", "2026-12-22 16:13:00"], "14": ["业务人员丙", "2026-12-22 16:14:00"], "16": ["业务人员乙", "2026-12-21 16:16:00"], "17": ["业务人员乙", "2026-12-23 16:30:00"], "18": ["业务人员甲", "2026-12-21 16:18:00"], "19": ["业务人员乙", "2026-12-21 16:19:00"], "21": ["业务人员甲", "2026-12-20 16:21:00"], "23": ["业务人员丙", "2026-12-20 16:23:00"], "24": ["业务人员甲", "2026-12-20 16:24:00"], "26": ["业务人员丙", "2026-12-19 16:26:00"], "28": ["业务人员乙", "2026-12-19 16:28:00"], "29": ["业务人员丙", "2026-12-19 16:29:00"]}
+const phases=["待处理", "未匹配标准", "待处理", "已处理", "已处理", "待处理", "已处理", "待处理", "已处理", "已处理", "已处理", "已处理", "待处理", "已处理", "已处理", "待处理", "已处理", "已处理", "已处理", "已处理", "待处理", "已处理", "待处理", "已处理", "已处理", "待处理", "已处理", "待处理", "已处理", "已处理"]
+const parts=[["2.20", "5.00"], ["—", "—"], ["2.40", "4.00"], ["4.50", "5.50"], ["1.35", "1.65"], ["3.24", "3.96"], ["2.00", "4.00"], ["4.68", "5.72"], ["1.08", "1.32"], ["3.51", "4.29"], ["1.40", "4.00"], ["7.29", "8.91"], ["1.26", "1.54"], ["2.52", "3.08"], ["5.67", "6.93"], ["7.56", "9.24"], ["2.16", "2.64"], ["0.80", "1.60"], ["3.96", "4.84"], ["7.83", "9.57"], ["2.43", "2.97"], ["4.32", "5.28"], ["4.14", "5.06"], ["5.40", "6.60"], ["2.70", "3.30"], ["4.59", "5.61"], ["6.48", "7.92"], ["0.72", "0.88"], ["1.98", "2.42"], ["4.86", "5.94"]]
 const status=x=>`<span class="${['扣费成功','加收成功'].includes(x)?'ok':/失败|未匹配|待补算/.test(x)?'warn':'blue'}">${x}</span>`
 function route(i){
 let [day,n,d]=items[i],first=n===0?'直营集配站甲':n===1?'非直营集配站乙':ends[d]
-return [n===0?'一点多交':'普通交件',first,n===0?ends[d]:first,n===0?'集配站发件错误':'网点首段发件错误','53805302022611010'+i,sites[0],sites[0]]
+return [n===0?'一点多交':'普通交件',first,n===0?ends[d]:first,n===0?'集配站发件错误':'网点首段发件错误','5380530202261101'+String(i).padStart(2,'0'),sites[0],sites[0]]
 }
 const routeHeads=['交件类型','规定首分拨','规定下一站','加收原因','判责装车交接单号','装车交接单下一站','实际卸货分拨']
 const common=['业务日期','一级网点','错发分拨','目的分拨'],price=['匹配方式','单价（元/kg）','计费重量（kg）','加收金额（元）']
 function fee(i){let [day,n,d,...rest]=items[i];return ['2026-'+day,nets[n],sites[0],ends[d],...rest.slice(0,4)]}
-const child=i=>'3311566618040002000'+i
+const child=i=>'331156661804000200'+String(i).padStart(2,'0')
 const mixNets=['一级加盟网点 A','一级加盟网点 B','一级加盟网点 C','直营集配站甲','非直营集配站乙']
-const filterOptions={'错发（收入）分拨':sites,'发起人':staff,'创建人':staff,'修改人':staff,'错交(收入)分拨':sites,'财务加收结果':['全部','加收成功','加收失败'],'网点名称':mixNets,'一级网点':nets,'收入分拨':sites,'配置方式':levels,...dimensions,'处理状态':['全部','已处理','未匹配标准'],'交件类型':['全部','一点多交','普通交件']}
+const filterOptions={'错发（收入）分拨':sites,'发起人':staff,'创建人':staff,'修改人':staff,'错交(收入)分拨':sites,'财务加收结果':['全部','加收成功','加收失败'],'网点名称':mixNets,'一级网点':nets,'收入分拨':sites,'配置方式':levels,...dimensions,'处理状态':['全部','待处理','已处理','未匹配标准'],'交件类型':['全部','一点多交','普通交件']}
 function filters(){
 let fields=[['编号组合',...summaryHeads.slice(0,4),'处理状态','财务加收结果'],['编号组合',...summaryHeads.slice(0,4),'处理状态','财务加收结果','交件类型','判责装车交接单号'],['录入日期','网点名称','收入分拨','财务加收结果'],['配置方式','错发分拨','错发省区','目的分拨','目的省区','生效日期','创建人','创建时间','修改人','修改时间'],backFilters,[...backFilters,'发起时间','发起人','补算任务号','加收标准编号','交易流水号','财务加收结果']][mode]
-return fields.map(x=>x==='编号组合'?'<div class="filter-item"><div class="proto-field-switch">'+pick(mode===1?['子单号','交易流水号','加收标准编号']:['交易流水号','加收标准编号'],false,mode===1?'子单号':'交易流水号','serialType').replace('class="proto-select ','class="proto-select proto-field-switch-name ')+'<div class="proto-field-switch-ctrl">'+input('','text','serialValue')+'</div></div></div>':`<div class="filter-item"><span class="filter-label">${x}</span><div class="filter-control-wrap">${/日期|时间/.test(x)?range():filterOptions[x]?pick(filterOptions[x],filterOptions[x][0]!=='全部',x==='处理状态'?(mode===1&&focusRow>=0?phases[focusRow]:'已处理'):filterOptions[x][0]==='全部'?'全部':''):input()}</div></div>`).join('')
+return fields.map(x=>x==='编号组合'?'<div class="filter-item"><div class="proto-field-switch">'+pick(mode===1?['子单号','交易流水号','加收标准编号']:['交易单号','加收标准编号'],false,mode===1?'子单号':'交易单号','serialType').replace('class="proto-select ','class="proto-select proto-field-switch-name ')+'<div class="proto-field-switch-ctrl">'+input('','text','serialValue')+'</div></div></div>':`<div class="filter-item"><span class="filter-label">${x}</span><div class="filter-control-wrap">${/日期|时间/.test(x)?range():filterOptions[x]?pick(filterOptions[x],filterOptions[x][0]!=='全部',x==='处理状态'?(mode===1&&focusRow>=0?phases[focusRow]:'待处理'):filterOptions[x][0]==='全部'?'全部':''):input()}</div></div>`).join('')
 }
 function editSelected(){const ids=selected();if(ids.length!==1)return toast('请选择一条加收标准进行编辑');edit(ids[0])}
-function check(v){if(v!==undefined)all('.row-check').forEach(e=>e.checked=v);if(mode===3){const n=selected().length;$('#every').checked=n===rules.length;$('#every').indeterminate=n>0&&n<rules.length;return}$('#every').checked=!!selected().length;$('#count').textContent='已选 '+selected().length+' 条'}
+function closeSelectionMenu(){document.getElementById('selection-menu')?.remove();document.querySelector('.selection-arrow')?.setAttribute('aria-expanded','false')}
+function toggleSelectionMenu(button,event){event.stopPropagation();const wasOpen=!!document.getElementById('selection-menu');closeSelectionMenu();if(wasOpen)return;const menu=document.createElement('div');menu.id='selection-menu';menu.className='selection-menu';menu.setAttribute('role','menu');menu.innerHTML=`<button role="menuitem" onclick="selectCurrentOnly();closeSelectionMenu()">选择当前页</button><button role="menuitem" onclick="selectAllResults();closeSelectionMenu()">选择全部查询结果</button><button role="menuitem" onclick="clearSelected();closeSelectionMenu()">取消全部选择</button>`;document.body.appendChild(menu);const r=button.getBoundingClientRect();menu.style.left=Math.min(r.left,innerWidth-menu.offsetWidth-8)+'px';menu.style.top=(r.bottom+5)+'px';button.setAttribute('aria-expanded','true');menu.querySelector('button').focus()}
+document.addEventListener('click',event=>{if(!event.target.closest('#selection-menu')&&!event.target.closest('.selection-arrow'))closeSelectionMenu()});document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSelectionMenu()});window.addEventListener('resize',closeSelectionMenu);document.addEventListener('scroll',closeSelectionMenu,true);
+
+function clearSelected(){check(false)}
+function selectAllResults(){check(true)}
+function selectCurrentOnly(){clearSelected();selectCurrent(true)}
+function selectCurrent(v){
+for(const box of all('tbody tr:not([hidden]) .row-check:enabled'))box.checked=v
+check()
+}
+function summaryPage(page){
+closeSelectionMenu()
+const rows=all('.table-scroll tbody tr'),size=10,total=Math.ceil(rows.length/size)
+rows.forEach((row,i)=>row.hidden=Math.floor(i/size)!==page-1)
+$('.pagination').innerHTML='共 '+rows.length+' 条<button class="page-btn" '+(page===1?'disabled':'')+' onclick="summaryPage('+(page-1)+')">‹</button><span>第 '+page+' / '+total+' 页</span><button class="page-btn" '+(page===total?'disabled':'')+' onclick="summaryPage('+(page+1)+')">›</button><span>'+size+' 条 / 页</span>'
+check()
+}
+function check(v){
+if(mode===0){
+const current=all('tbody tr:not([hidden]) .row-check:enabled')
+for(const el of all('.row-check')){
+if(v!==undefined)el.checked=v&&!el.disabled
+el.closest('tr').classList.toggle('selected-row',el.checked)
+}
+const n=current.filter(e=>e.checked).length
+$('#every').disabled=!current.length
+$('#every').checked=n>0&&n===current.length
+$('#every').indeterminate=n>0&&n<current.length
+$('#count').textContent='已选 '+selected().length+' 条'
+return
+}
+const allowed=all('.row-check:not(:disabled)')
+if(v!==undefined)allowed.forEach(e=>e.checked=v)
+const n=selected().length
+$('#every').checked=n>0&&n===allowed.length
+$('#every').indeterminate=n>0&&n<allowed.length
+if($('#count'))$('#count').textContent='已选 '+n+' 条'
+}
+let feeRatios=[45,55]
+const ratioNames=['乱转货操作费','乱转货转运费']
+function splitBar(){
+return '<div id="splitBar">费用划分比例　'+ratioNames.map((n,i)=>n+' <strong>'+feeRatios[i]+'%</strong>').join('　')+'　'+link('编辑比例','editSplit()')+'</div>'
+}
+function editSplit(){
+modal('编辑费用划分比例',ratioNames.map((n,i)=>form(n,'<div class="fixed-date"><input aria-label="'+n+'" class="proto-input" type="number" step="any" min="0" max="100" value="'+feeRatios[i]+'" id="ratio'+i+'" oninput="balanceRatio('+i+')"><span>%</span></div>')).join('')+'<div class="muted">两项比例合计为 100%，适用于乱转货加收标准。</div>','保存',()=>{
+const next=[0,1].map(i=>$('#ratio'+i).valueAsNumber)
+if(next.some(x=>!Number.isFinite(x)||x<0||x>100)||Math.abs(next[0]+next[1]-100)>1e-9)return toast('请填写有效比例，两项合计须为 100%')
+feeRatios=next
+$('#splitBar').outerHTML=splitBar()
+finish('费用划分比例已保存')
+},false)
+}
+function balanceRatio(i){
+const v=$('#ratio'+i).valueAsNumber
+$('#ratio'+(1-i)).value=v>=0&&v<=100?Number((100-v).toFixed(10)):''
+}
+function manualCharge(){
+const ids=selected().filter(i=>phases[i]==='待处理')
+if(!ids.length)return toast('请先勾选待处理的汇总记录')
+const cents=ids.reduce((sum,i)=>sum+Math.round(Number(summaryRow(i)[7])*100),0)
+modal('加收','已选 <strong>'+ids.length+'</strong> 条记录，总加收费用为 <strong>'+(cents/100).toFixed(2)+' 元</strong>。是否确认加收？','确认加收',()=>{check(false);finish('已提交财务加收')},false)
+}
 const button=(name,fn)=>`<button class="btn-action primary" onclick="${fn}">${name}</button>`
+function subNavigation(m){
+const tabs=[0,1,3,4].map(j=>'<button class="'+(j===(m===5?4:m)?'on':'')+'" onclick="go('+j+')">'+(j===4?'补算':titles[j])+'</button>').join('')
+const history=m>=4?'<div class="back-options">'+[4,5].map(j=>'<button class="'+(j===m?'active':'')+'" onclick="go('+j+')">'+titles[j]+'</button>').join('')+'</div>':''
+return '<div class="sub">'+tabs+'</div>'+history
+}
 function go(m,i=-1){
 mode=m;focusRow=i
-let h,d,a='',note='',group=m<2?0:m===3?1:m===2?3:2
+let h,d,a='',note='',group=m===2?1:0
 if(!m){
 h=[...summaryHeads,'费用详情']
+a=button('加收','manualCharge()')+'<span class="muted" id="count">已选 0 条</span>'
 d=items.map((r,j)=>{const row=summaryRow(j);row[5]=link(row[5],'go(1,'+j+')');return [...row,link('查看','summaryDetails('+j+')')]})
 note='入库日期统计时段为当日 15:00:00 ～ 次日 14:59:59'
 }else if(m===1){
-h=['入库日期','子单号',...summaryHeads.slice(1,5),'结算重量（kg）',...routeHeads,'匹配方式','加收费用（元）',...summaryHeads.slice(8)]
+h=['入库日期','子单号',...summaryHeads.slice(1,5),'结算重量（kg）',...routeHeads,'匹配方式','加收费用（元）',...summaryHeads.slice(8,13),'交易流水号']
 d=(i<0?items.map((_,j)=>j):[i]).map(j=>{
 const row=summaryRow(j)
-return [row[0],child(j),...row.slice(1,5),row[6],...route(j),items[j][3],...row.slice(7)]
+return [row[0],child(j),...row.slice(1,5),row[6],...route(j),items[j][3],...row.slice(7,14)]
 })
 note='入库日期统计时段为当日 15:00:00 ～ 次日 14:59:59'
 if(i>=0)a=link('查看全部子单','go(1)')
@@ -1317,19 +1408,24 @@ h=backHeads.slice(0,-1);d=[backSample.slice(0,-1)]
 a=button('发起补算','review()')+'<span class="muted" id="count">已选 0 条</span>';note='仅展示原未匹配标准、现已匹配到有效加收标准的记录'
 }else{
 h=['补算任务号','发起时间','发起人','财务加收结果',...backHeads]
-d=[3,5].map((j,k)=>{
+d=[6, 17].map((j,k)=>{
 const row=summaryRow(j)
 return ['BS2026122300'+(k+1),'2026-12-23 '+(k?'16:30:00':'16:15:00'),staff[k],row[12],...row.slice(0,4),...row.slice(5,12),row[13]]
 })
 }
 card.classList.toggle('back-page',m>=4||m===1)
-card.innerHTML=`<section class="filter-area"><div class="filter-grid">${filters()}</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="toast('查询完成')">查询</button></div></section>
-<nav class="content-tabs">${['费用管理','加收标准','补算','混装加收'].map((t,j)=>`<div class="content-tab ${group===j?'active':''}" onclick="go(${[0,3,4,2][j]})">${t}</div>`).join('')}</nav>
-${(m===2||m===3)?'':`<div class="sub">${[[0,1],[3],[4,5],[2]][group].map(j=>`<button class="${m===j?'on':''}" onclick="go(${j})">${titles[j]}</button>`).join('')}</div>`}
-<section class="action-bar">${a}<button class="btn-action" onclick="toast('导出任务已提交')">导出</button><span class="muted day-note">${note}</span></section>
-<section class="table-area"><div class="table-scroll ${[0,3].includes(m)?'ops':''}">${table(h,d,m===3||m===4)}</div><div class="pagination">共 ${d.length} 条　<button disabled class="page-btn">‹</button><button class="page-btn active">1</button><button disabled class="page-btn">›</button></div></section>`
+card.innerHTML=`<section class="filter-area"><div class="filter-grid">${filters()}</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="if(mode===0){clearSelected();summaryPage(1)}toast('查询完成')">查询</button></div></section>
+<nav class="content-tabs">${['乱转货管理','乱装货管理'].map((t,j)=>`<div class="content-tab ${group===j?'active':''}" onclick="go(${[0,2][j]})">${t}</div>`).join('')}</nav>
+${m===2?'':subNavigation(m)}
+<section class="action-bar">${a}<button class="btn-action" onclick="toast('导出任务已提交')">导出</button>${m===3?splitBar():''}<span class="muted day-note">${note}</span></section>
+<section class="table-area"><div class="table-scroll ${[0,3].includes(m)?'ops':''}">${table(h,d,m===0||m===3||m===4)}</div><div class="pagination">共 ${d.length} 条　<button disabled class="page-btn">‹</button><button class="page-btn active">1</button><button disabled class="page-btn">›</button></div></section>`
+if(m===0){
+$('#every').parentElement.innerHTML='<span class="selection-header"><input type="checkbox" id="every" aria-label="选择当前页" title="选择／取消当前页" onchange="selectCurrent(this.checked)"><button class="selection-arrow" aria-label="选择范围" aria-haspopup="menu" aria-expanded="false" onclick="toggleSelectionMenu(this,event)">▾</button></span>'
+all('.row-check').forEach((el,j)=>{el.disabled=phases[j]!=='待处理';el.closest('tr').onclick=e=>{if(!e.target.closest('button,input,a')&&!el.disabled)el.click()}})
+summaryPage(1)
+}
 if(m<2){
-const totals=m===1&&i>=0?summaryRow(i).slice(5,10):['6','615','27.40','8.80','18.60']
+const totals=m===1&&i>=0?summaryRow(i).slice(5,10):["30", "4665", "236.80", "103.03", "133.77"]
 const labels=['子单数量','总结算重量','总加收费用','加收乱转货操作费','加收乱转货转运费']
 const bar=labels.map((label,k)=>'<span>'+label+'：'+totals[k]+(totals[k]==='—'||!k?'':k===1?' kg':' 元')+'</span>').join('')
 card.querySelector('.pagination').insertAdjacentHTML('beforebegin','<div class="summary-totals" aria-label="'+titles[m]+'合计">'+bar+'</div>')
@@ -1338,7 +1434,7 @@ card.querySelector('.pagination').insertAdjacentHTML('beforebegin','<div class="
 }
 
 const kv=(h,v)=>'<div class="kv">'+h.map((k,i)=>'<div><span>'+k+'</span>'+v[i]+'</div>').join('')+'</div>'
-function summaryRow(j){const r=items[j];const f=fee(j),paid=r[7]==='扣费成功';return [f[0],f[1],f[2],f[3],status(phases[j]),'1',f[6],f[7],...parts[j],f[5],j===1?'—':ruleNo(levels.indexOf(f[4])),paid?status('加收成功'):phases[j]==='已处理'?status('加收失败'):'—',paid?'JY2026'+r[0].replace('-','')+'00'+j:'—']}
+function summaryRow(j){const r=items[j];const f=fee(j),paid=r[7]==='扣费成功';return [f[0],f[1],f[2],f[3],status(phases[j]),'1',f[6],f[7],...parts[j],f[5],j===1?'—':ruleNo(levels.indexOf(f[4])),paid?status('加收成功'):phases[j]==='已处理'?status('加收失败'):'—',paid?'JY2026'+r[0].replace('-','')+'00'+j:'—',...(confirmations[j]||['—','—'])]}
 function summaryDetails(i){modal('费用详情',kv(summaryHeads,summaryRow(i)))}
 function historyOf(i){
 const data=revisions[i].map(showRule)
@@ -1505,6 +1601,21 @@ go(0)
 .proto-field-switch .proto-field-switch-name{flex:0 0 132px;width:132px}
 #serialValue{width:100%}
 .back-page .filter-item .filter-label{flex-basis:126px;width:126px;max-width:126px}
+.back-options{display:flex;gap:20px;border-bottom:1px solid var(--border-light)}
+.back-options button{border:0;background:none;font:inherit;color:#526173;padding:2px 4px 8px}
+.back-options button.active{color:var(--primary);border-bottom:2px solid var(--primary)}
+#splitBar{display:flex;align-items:center;padding:0 14px;min-height:32px;background:var(--primary-soft);border-radius:4px;font-size:14px;white-space:nowrap;color:#33465c}
+#splitBar strong{margin-left:5px;color:#0958be}
+.action-bar:has(#splitBar){flex-wrap:wrap;row-gap:8px}
+.selection-header{display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.selection-arrow{border:0;background:transparent;color:#777;padding:2px 0;cursor:pointer;font-size:12px;line-height:18px}
+.selection-arrow:hover{color:#1890ff}
+.selection-menu{position:fixed;z-index:3000;background:#fff;border:1px solid #e8e8e8;border-radius:4px;padding:4px 0;box-shadow:0 3px 12px #0002;min-width:166px}
+.selection-menu button{display:block;width:100%;border:0;background:#fff;text-align:left;padding:9px 14px;cursor:pointer;font-size:13px;color:#333}
+.selection-menu button:hover,.selection-menu button:focus{background:#e6f7ff;color:#1890ff}
+.table-scroll:has(.selection-header) .col-checkbox{min-width:62px;width:62px;padding:0 8px}
+.table-scroll tbody tr[hidden]{display:none}
+.table-scroll tbody tr.selected-row td{background:#e6f7ff}
 .summary-totals{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 16px;background:var(--primary-soft);color:#17283e;font-size:14px;line-height:22px;font-variant-numeric:tabular-nums}
 .summary-totals span{white-space:nowrap}
 .summary-totals span:not(:last-child)::after{content:'；'}
