@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>乱转货加收管理 · 数智分拨</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1890ff;
+      --primary-hover: #40a9ff;
+      --header-blue: #0658d9;
+      --sidebar-bg: #1c2531;
+      --sidebar-hover: #171e28;
+      --sidebar-active: #0658d9;
+      --sidebar-sub: #1c2531;
+      --sidebar-text: #fff;
+      --bg: #f2f3f7;
+      --card: #fff;
+      --border: #e8e8e8;
+      --text: rgba(0,0,0,.85);
+      --text-secondary: rgba(0,0,0,.45);
+      --focus-ring: rgba(24,144,255,.2);
+      --tag-bg: #f5f5f5;
+      --tag-border: #f0f0f0;
+      --dropdown-shadow: 0 3px 6px -4px rgba(0,0,0,.12), 0 6px 16px 0 rgba(0,0,0,.08), 0 9px 28px 8px rgba(0,0,0,.05);
+      --sidebar-width: 208px;
+      --sidebar-collapsed: 54px;
+      --header-height: 47px;
+      --footer-height: 32px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* 整体：左栏全高 + 右侧主区（对齐 DLC uat layout） */
+    .layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      position: relative;
+    }
+
+    /* —— 左侧边栏 —— */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width .28s;
+      overflow: hidden;
+      box-shadow: 2px 0 8px 0 rgba(29,35,41,.05);
+      z-index: 1001;
+    }
+    .layout.sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+
+    .sidebar-logo {
+      height: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: default;
+    }
+    .sidebar-logo .brand-full {
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 50px;
+      white-space: nowrap;
+      letter-spacing: .5px;
+    }
+    .sidebar-logo .brand-full .brand-sep {
+      position: relative;
+      padding-left: 10px;
+      margin-left: 5px;
+    }
+    .sidebar-logo .brand-full .brand-sep::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .sidebar-logo .brand-mini {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.95);
+      color: var(--header-blue);
+      font-size: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+    .layout.sidebar-collapsed .sidebar-logo .brand-full { display: none; }
+    .layout.sidebar-collapsed .sidebar-logo .brand-mini { display: flex; }
+
+    .sidebar-menu {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 0 12px;
+    }
+    .sidebar-menu::-webkit-scrollbar { width: 6px; }
+    .sidebar-menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,.35); border-radius: 3px; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 0 15px;
+      height: 45px;
+      color: var(--sidebar-text);
+      opacity: .9;
+      cursor: pointer;
+      white-space: nowrap;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .menu-item:hover { background: var(--sidebar-hover); opacity: 1; }
+    .menu-item.active { background: var(--sidebar-active); opacity: 1; }
+    .menu-item .menu-icon {
+      width: 16px;
+      text-align: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .menu-item .menu-arrow {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: .8;
+    }
+    .layout.sidebar-collapsed .menu-label,
+    .layout.sidebar-collapsed .menu-arrow { display: none; }
+    .layout.sidebar-collapsed .menu-item {
+      padding: 0;
+      justify-content: center;
+    }
+    .layout.sidebar-collapsed .menu-item .menu-icon { margin: 0; }
+
+    .menu-sub { background: var(--sidebar-sub); }
+    .menu-sub .menu-item {
+      padding-left: 30px;
+      height: 45px;
+      font-size: 14px;
+    }
+    .layout.sidebar-collapsed .menu-sub { display: none; }
+
+    /* —— 右侧主容器 —— */
+    .main-container {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* 顶栏：汉堡 + 页签 + 右侧工具（对齐 Navbar） */
+    .navbar {
+      height: var(--header-height);
+      flex-shrink: 0;
+      background: var(--header-blue);
+      display: flex;
+      align-items: stretch;
+      position: relative;
+      z-index: 9;
+    }
+
+    .hamburger {
+      width: 50px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background .3s;
+    }
+    .hamburger:hover { background: rgba(0,0,0,.08); }
+    .hamburger svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+      transition: transform .28s;
+    }
+    .layout.sidebar-collapsed .hamburger svg { transform: rotate(180deg); }
+
+    .page-tabs {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-end;
+      overflow-x: auto;
+      gap: 0;
+      padding: 0 4px;
+      height: 100%;
+    }
+    .page-tabs::-webkit-scrollbar { height: 0; }
+
+    .page-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      margin-top: 9px;
+      margin-left: 4px;
+      border-radius: 10px 10px 0 0;
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+    .page-tab:first-child { margin-left: 10px; }
+    .page-tab:hover:not(.active) { background: #0037a0; }
+    .page-tab.active {
+      z-index: 1;
+      background: #f3f4f6;
+      color: #333;
+      font-weight: 500;
+    }
+    .page-tab .tab-close {
+      font-size: 14px;
+      line-height: 1;
+      opacity: .75;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .page-tab .tab-close:hover {
+      background: #b4bccc;
+      color: #fff;
+      opacity: 1;
+    }
+    .page-tab.active .tab-close { color: #666; opacity: .7; }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 12px 0 8px;
+      color: #fff;
+      flex-shrink: 0;
+      background: var(--header-blue);
+      z-index: 3;
+    }
+    .top-right .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      opacity: .95;
+    }
+    .top-right .icon-btn:hover { opacity: .75; }
+    .top-right .icon-btn svg { width: 18px; height: 18px; fill: #fff; }
+    .top-right .icon-btn .badge {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      border-radius: 7px;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 10px;
+      line-height: 14px;
+      text-align: center;
+    }
+    .top-right .icon-btn.with-badge { position: relative; }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 4px;
+      padding: 0 4px 0 6px;
+      cursor: pointer;
+      border-radius: 4px;
+      height: 40px;
+    }
+    .user-info:hover { opacity: .85; }
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--header-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 14px; color: #fff; white-space: nowrap; }
+    .user-arrow { font-size: 10px; opacity: .85; margin-left: 2px; }
+
+    /* 主内容 */
+    .content-area {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 5px 5px 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .content-card {
+      background: var(--card);
+      border-radius: 4px;
+      padding: 16px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    /* 页脚 */
+    .app-footer {
+      height: var(--footer-height);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      gap: 6px;
+    }
+    .app-footer a { color: var(--text-secondary); text-decoration: none; }
+
+    /* 1. 筛选条件区：名称左+控件右；3 列网格；重置/查询与最后一行底对齐 */
+    .filter-area {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .filter-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 24px;
+      align-items: center;
+    }
+    .filter-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    /* 标签固定宽；过长省略，悬停靠 title 看全称；控件列等宽不被撑开 */
+    .filter-item .filter-label {
+      flex: 0 0 96px;
+      width: 96px;
+      max-width: 96px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .filter-item .filter-control-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .filter-item .filter-control-wrap > .filter-control,
+    .filter-item .filter-control-wrap > .select-wrap,
+    .filter-item .filter-control-wrap > .date-range,
+    .filter-item .filter-control-wrap > .proto-select,
+    .filter-item .filter-control-wrap > .proto-range,
+    .filter-item .filter-control-wrap > .proto-input,
+    .filter-item .filter-control-wrap > .proto-num-range,
+    .filter-item .filter-control-wrap > .proto-auth,
+    .filter-item .filter-control-wrap > .proto-field-switch {
+      width: 100%;
+    }
+    .filter-control, .proto-input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .filter-control:focus, .proto-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+    .filter-control::placeholder, .proto-input::placeholder { color: #bfbfbf; }
+    .proto-input:hover, .filter-control:hover { border-color: var(--primary-hover); }
+
+    /* 原型组件库控件（标准形态见 docs/_共用/PC端原型组件库.html） */
+    .proto-select {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      width: 100%;
+      padding: 0 24px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .proto-select:hover { border-color: var(--primary-hover); }
+    .proto-select .placeholder {
+      color: #bfbfbf;
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .proto-select .single-value {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .proto-select .arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-select .clear-x {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .25);
+      display: none;
+      cursor: pointer;
+      z-index: 2;
+      font-size: 0;
+      color: transparent;
+      line-height: 0;
+      overflow: hidden;
+    }
+    .proto-select .clear-x::before,
+    .proto-select .clear-x::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 7px;
+      height: 1.5px;
+      background: #fff;
+      border-radius: 1px;
+    }
+    .proto-select .clear-x::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    .proto-select .clear-x::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+    .proto-select .clear-x:hover { background: rgba(0, 0, 0, .45); }
+    /* 一键清空仅多选；单选不允许清空 */
+    .proto-select.is-multiple.has-value:hover .clear-x { display: block; }
+    .proto-select.is-multiple.has-value:hover .arrow { visibility: hidden; }
+    .proto-select:not(.is-multiple) > .clear-x { display: none !important; }
+    .proto-select.is-multiple {
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px 24px 3px 4px;
+      height: auto;
+    }
+    .proto-tag {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      height: 24px;
+      padding: 0 4px 0 8px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      border-radius: 2px;
+      font-size: 12px;
+      line-height: 22px;
+      color: var(--text);
+    }
+    .proto-tag .tag-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .proto-tag .tag-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .proto-select .search-mirror {
+      flex: 1;
+      min-width: 40px;
+      border: 0;
+      outline: 0;
+      height: 24px;
+      font-size: 14px;
+      background: transparent;
+    }
+    .proto-range {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      padding: 0 8px 0 11px;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .proto-range:hover { border-color: var(--primary-hover); }
+    .proto-range .range-part {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      height: 30px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+    }
+    .proto-range .range-part::placeholder { color: #bfbfbf; text-align: center; }
+    .proto-range .range-sep {
+      color: var(--text-secondary);
+      flex: 0 0 auto;
+      font-size: 13px;
+      padding: 0 4px;
+      line-height: 32px;
+    }
+    .proto-num-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .proto-num-range .proto-input { flex: 1; min-width: 0; }
+    .proto-num-range .num-sep { color: var(--text-secondary); flex-shrink: 0; }
+    .proto-check-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      min-height: 32px;
+    }
+    .proto-auth {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      position: relative;
+    }
+    .proto-auth:hover { border-color: var(--primary-hover); }
+    .proto-auth-type {
+      position: relative;
+      flex: 0 0 108px;
+      display: flex;
+      align-items: center;
+      padding: 0 22px 0 11px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .proto-auth-type .type-text {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .proto-auth-type .arrow,
+    .proto-auth-site .arrow {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-auth-site {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px 0 11px;
+      cursor: pointer;
+    }
+    .proto-auth-site input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      height: 30px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text);
+    }
+    .proto-auth-site input::placeholder { color: #bfbfbf; }
+    .proto-field-switch {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      height: 32px;
+    }
+    .proto-field-switch-name {
+      position: relative;
+      flex: 0 0 110px;
+      display: flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 24px 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .proto-field-switch-name .name-text {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+    .proto-field-switch-name .arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-secondary);
+      pointer-events: none;
+    }
+    .proto-field-switch-ctrl { flex: 1; min-width: 0; height: 32px; }
+    .proto-field-switch-ctrl > .proto-range { width: 100%; height: 32px; }
+
+    /* 兼容旧母版写法（新原型请用 proto-*，见组件库） */
+    .select-wrap { position: relative; }
+    .select-wrap .filter-control {
+      appearance: none;
+      padding-right: 28px;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+    .select-wrap::after {
+      content: "▼";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+    .date-range { display: flex; align-items: center; gap: 8px; }
+    .date-range .filter-control { flex: 1; min-width: 0; }
+    .date-range .sep { color: var(--text-secondary); font-size: 13px; flex-shrink: 0; }
+
+    .filter-actions { display: flex; gap: 8px; flex-shrink: 0; padding-bottom: 1px; }
+    .btn {
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .btn:hover { color: var(--primary); border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+
+    /* 2. 标签切换区 */
+    .content-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+    .content-tab {
+      padding: 8px 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .content-tab:hover { color: var(--primary); }
+    .content-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* 3. 操作按钮区 */
+    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-action {
+      height: 32px;
+      padding: 0 15px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-action.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-action:hover { opacity: .85; }
+
+    /* 4. 数据列表区：占满剩余高度，分页始终在底部 */
+    .table-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .proto-modal.is-md:has(.re-impact){width:min(540px,94vw)}
+    .re-impact{margin:12px 0 18px;padding:8px 16px;background:#f5f8fd;font-variant-numeric:tabular-nums}
+    .re-impact>div{display:flex;justify-content:space-between;padding:3px 0}
+    .re-impact>div:nth-child(3){border-bottom:1px solid var(--border);margin-bottom:6px;padding-bottom:8px}
+    .proto-modal.is-lg:has(.recompare){width:96vw;max-width:96vw}
+    .recompare:not(.with-check) :is(td,th):nth-child(n+18):nth-child(-n+23), .recompare.with-check :is(td,th):nth-child(n+19):nth-child(-n+24){background:#eef6ff}
+    @media(min-width:1000px){
+      :is(.log-grid,.recompare) :is(th,td)[style*="--offset"]{position:sticky;left:var(--offset);background:white;box-shadow:1px 0 var(--border)}
+      :is(.log-grid,.recompare) th[style*="--offset"]{background:#fafafa}
+    }
+    .table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+    .data-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .data-table th {
+      background: #fafafa;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .data-table tbody tr:hover { background: #fafafa; }
+    .col-checkbox {
+      width: 48px;
+      min-width: 48px;
+      max-width: 48px;
+      padding-left: 12px;
+      padding-right: 12px;
+      text-align: center !important;
+      box-sizing: border-box;
+    }
+    .col-checkbox input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      vertical-align: middle;
+    }
+    /* 表头维度切换列：用类名定宽，禁止改用 th:first-child（会误伤复选框列） */
+    .col-dim-switch {
+      min-width: 140px;
+      width: 140px;
+      text-align: center !important;
+      box-sizing: border-box;
+    }
+    .th-dim-switch {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 28px;
+      box-sizing: border-box;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    /* 冻结列基类；有冻结时表加 .is-sticky-cols；末左冻加 .col-sticky-edge；N 列宽/left 按本页写 */
+    .data-table.is-sticky-cols {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .data-table.is-sticky-cols th,
+    .data-table.is-sticky-cols td {
+      border: 0;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background-clip: padding-box;
+    }
+    .data-table.is-sticky-cols tr > :first-child { border-left: 1px solid var(--border); }
+    .data-table.is-sticky-cols thead th { border-top: 1px solid var(--border); }
+    .data-table .col-sticky {
+      position: sticky;
+      background-color: #fff;
+      background-clip: padding-box;
+      z-index: 2;
+    }
+    .data-table thead .col-sticky { background-color: #fafafa; z-index: 3; }
+    .data-table tbody tr:hover .col-sticky { background-color: #fafafa; }
+    .data-table .col-sticky-edge { z-index: 4; overflow: visible; }
+    .data-table thead .col-sticky-edge { z-index: 5; }
+    .data-table .col-sticky-edge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 10px;
+      transform: translateX(100%);
+      pointer-events: none;
+      box-shadow: inset 10px 0 8px -8px rgba(0, 0, 0, .18);
+    }
+    :is(.log-grid,.recompare) .col-sticky-edge::after {
+      top:-1px;bottom:-1px;width:14px;box-shadow:none;
+      background:linear-gradient(to right,rgba(26,54,90,.21),rgba(26,54,90,.07) 42%,transparent);
+      opacity:.62;transition:opacity .16s ease;
+    }
+    :is(.log-grid,.recompare).scrolled .col-sticky-edge::after{opacity:1}
+    @media(max-width:999px){:is(.log-grid,.recompare) .col-sticky-edge::after{display:none}}
+    .data-table .col-sticky-right {
+      position: sticky;
+      right: 0;
+      background-color: #fff;
+      background-clip: padding-box;
+      z-index: 4;
+      min-width: 88px;
+      width: 88px;
+      overflow: visible;
+    }
+    .data-table thead .col-sticky-right { background-color: #fafafa; z-index: 5; }
+    .data-table tbody tr:hover .col-sticky-right { background-color: #fafafa; }
+    .data-table .col-sticky-right::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 10px;
+      transform: translateX(-100%);
+      pointer-events: none;
+      box-shadow: inset -10px 0 8px -8px rgba(0, 0, 0, .18);
+    }
+    .summary-grid .col-sticky-right:last-child::before{display:none}
+    .summary-grid .col-sticky-right:nth-last-child(2){right:var(--history-width);box-shadow:1px 0 var(--border)}
+    .summary-grid .col-sticky-right:nth-last-child(2)::before{display:none}
+    .summary-grid .col-sticky-right:nth-last-child(3){right:var(--two-width)}
+    .summary-grid .col-sticky-right:nth-last-child(3)::before{top:-1px;bottom:-1px;width:14px;box-shadow:none;background:linear-gradient(to left,rgba(26,54,90,.21),rgba(26,54,90,.07) 42%,transparent)}
+    .cell-placeholder { color: var(--text-secondary); }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .pagination .total { margin-right: 8px; }
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+    .page-btn:hover { color: var(--primary); border-color: var(--primary); }
+    .page-btn.active { color: var(--primary); border-color: var(--primary); }
+    .page-btn.disabled { opacity: .4; cursor: not-allowed; }
+    .page-jump { display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+    .page-jump input {
+      width: 48px;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      text-align: center;
+      font-size: 13px;
+      outline: none;
+    }
+  
+    /* 查询条件展开/收起：仅箭头，无边框及底色 */
+    .filter-toggle { width: 24px; height: 32px; padding: 0; border: 0; background: transparent; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .filter-toggle::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: translateY(2px) rotate(-45deg); }
+    .filter-toggle[aria-expanded="false"]::before { transform: translateY(-2px) rotate(135deg); }
+    .filter-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    .filter-grid > .filter-item[hidden] { display: none; }
+      .proto-dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      z-index: 20;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--dropdown-shadow);
+      padding: 4px 0;
+      max-height: 256px;
+      overflow-y: auto;
+      display: none;
+    }
+    .proto-select.is-open .proto-dropdown { display: block; }
+    .proto-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .proto-option:hover { background: #f5f5f5; }
+    .proto-option.is-selected { background: var(--primary-soft); color: var(--primary); font-weight: 500; }
+    .proto-option .check {
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      flex-shrink: 0;
+      position: relative;
+      background: #fff;
+    }
+    .proto-option.is-selected .check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .proto-option.is-selected .check::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 1px;
+      width: 4px;
+      height: 8px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .proto-modal {
+      width: 520px;
+      max-width: 100%;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--dropdown-shadow);
+      overflow: hidden;
+    }
+    .proto-modal.is-md { width: 560px; }
+    .proto-modal.is-lg { width: 800px; }
+    .proto-modal-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .proto-modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .proto-modal-close {
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .proto-modal-close:hover { color: var(--text); background: rgba(0,0,0,.04); }
+    .proto-modal-bd { padding: 24px; }
+    .proto-modal-ft {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* 表单弹框：栏内「字段名固定宽右对齐 + 控件」；双列时左右两栏等宽（对齐现网） */
+    .proto-form-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+    .proto-form-item:last-child { margin-bottom: 0; }
+    .proto-form-label {
+      flex: 0 0 120px;
+      width: 120px;
+      text-align: right;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .proto-form-label.is-long {
+      flex-basis: 140px;
+      width: 140px;
+      white-space: normal;
+    }
+    .proto-form-label .req {
+      color: var(--danger);
+      margin-right: 4px;
+    }
+    .proto-form-ctrl {
+      flex: 1;
+      min-width: 0;
+    }
+    .proto-form-ctrl > .proto-select,
+    .proto-form-ctrl > .proto-input,
+    .proto-form-ctrl > .proto-range,
+    .proto-form-ctrl > .proto-auth,
+    .proto-form-ctrl > .proto-field-switch,
+    .proto-form-ctrl > .proto-time {
+      width: 100%;
+    }
+    .proto-time {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      padding: 0 28px 0 11px;
+      cursor: pointer;
+    }
+    .proto-time .time-val {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .proto-time .time-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-secondary);
+      opacity: .75;
+    }
+    .proto-form-single {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+    /* 单列：字段名略收窄，整体更贴左，与弹框左右内边距视觉平衡 */
+    .proto-form-single .proto-form-label {
+      flex: 0 0 100px;
+      width: 100px;
+    }
+    .proto-form-single .proto-form-label.is-long {
+      flex-basis: 120px;
+      width: 120px;
+    }
+    .proto-form-double {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2em; /* 中间空约「区域标题」两个字宽 */
+      row-gap: 0;
+      align-items: start;
+    }
+    .proto-form-double .proto-form-item { margin-bottom: 24px; }
+    .proto-form-double .proto-form-item.is-span2 {
+      grid-column: 1 / -1;
+    }</style>
+</head>
+<body>
+
+<div class="layout" id="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="brand-full">数智分拨 <span class="brand-sep">DLC</span></span>
+      <span class="brand-mini">DLC</span>
+    </div>
+    <nav class="sidebar-menu"><div class="menu-item active"><span class="menu-icon">▤</span><span class="menu-label">乱转货加收管理</span></div></nav>
+  </aside>
+
+  <div class="main-container">
+    <header class="navbar">
+      <div class="hamburger" id="sidebarToggle" title="折叠/展开">
+        <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+          <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM142.4 642.1L298.7 519a8.84 8.84 0 0 0 0-13.9L142.4 381.9c-5.8-4.6-14.4-.5-14.4 6.9v246.3a8.9 8.9 0 0 0 14.4 7z" />
+        </svg>
+      </div>
+      <div class="page-tabs" id="pageTabs">
+        <div class="page-tab active">乱转货加收管理</div></div><div class="top-right">
+        <span class="icon-btn" title="菜单引导页">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+        </span>
+        <span class="icon-btn" title="导出任务管理">
+          <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18l-5 5h3v6h4v-6h3l-5-5z"/></svg>
+        </span>
+        <span class="icon-btn" title="搜索">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </span>
+        <span class="icon-btn with-badge" title="消息">
+          <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <span class="badge">3</span>
+        </span>
+        <div class="user-info" title="用户">
+          <div class="avatar">U</div>
+          <span class="user-name">sysadmin</span>
+          <span class="user-arrow">▼</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="content-card">
+
+        </div></main>
+
+    <footer class="app-footer">
+      中通快运 © 版权所有
+      <a href="https://beian.miit.gov.cn/" target="_blank">浙ICP备2020042419号</a>
+      中通版权所有 企业邮箱：ztky@zto56.com
+    </footer>
+  </div>
+</div>
+
+<style>
+:root{--dropdown-shadow:0 4px 18px #17355128;--primary-soft:#e6f7ff}
+.content-card{gap:14px}.content-tab{font-size:16px}.sub{display:flex;align-items:center;gap:10px}.sub button{border:0;background:#f3f5f8;padding:7px 20px;color:#485669;border-radius:4px}.sub .on{color:#0658d9;background:#eaf3ff;font-weight:600}
+button,.menu-item{cursor:pointer}.link{color:#0967d8;background:none;border:none;font:inherit}.data-table td{white-space:nowrap;padding:13px 14px}.data-table th{padding:12px 14px}.muted{color:#788799;font-size:13px}.ok{color:#008566}.warn{color:#bb5904}.blue{color:#0658d9}
+.proto-dropdown{min-width:180px;width:max-content;max-width:380px;z-index:90}.proto-option{cursor:pointer}.proto-select.is-open{z-index:50}.proto-select.off{background:#f5f5f5;pointer-events:none}.filter-grid{min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}.range-part{min-width:0;width:44%;font-size:12px!important}
+#mask{position:fixed;inset:0;background:#10203c66;display:grid;place-items:center;z-index:1100}#mask:empty,#toast:empty{display:none}.proto-modal{overflow:visible;max-height:92vh;display:flex;flex-direction:column}.proto-modal-bd{overflow:auto;line-height:1.8}.proto-modal-bd:has(.proto-select){overflow:visible}.proto-form-label{flex:0 0 150px!important;width:150px!important}.proto-form-ctrl{min-width:0}.proto-form-ctrl input{width:100%}.proto-modal.is-lg{width:min(954px,94vw)}.proto-modal-ft{gap:10px}
+#toast{pointer-events:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);background:white;box-shadow:var(--dropdown-shadow);padding:12px 24px;z-index:1200;border-radius:6px}
+.fixed-date{display:flex;align-items:center}.fixed-date span{white-space:nowrap;background:#f5f7fa;border:1px solid #d9d9d9;border-left:none;padding:0 12px;line-height:30px;color:#485669}.summary{padding:14px 18px;background:#f2f7fd;margin-bottom:16px;color:#254569}.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}.kv div{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px}.kv span{color:#65758a}.action-bar{align-items:center}.day-note{margin-left:auto;text-align:right}.action-bar:has(.day-note){row-gap:6px}.proto-modal .proto-dropdown{max-height:180px}.proto-modal .data-table{min-width:100%}.proto-modal:has(.data-table){width:min(1160px,96vw)}.proto-form-item{align-items:center}.proto-modal .proto-select{line-height:1.3}
+</style>
+<style>.proto-auth .is-open>.proto-dropdown{display:block;z-index:150}.proto-auth:has(.is-open){z-index:100}.proto-auth-type{flex-basis:43%}.proto-auth-site input{text-overflow:ellipsis}.proto-auth .proto-dropdown{min-width:180px}.proto-auth.off{pointer-events:none;background:#eee}.proto-auth-site .proto-dropdown{left:auto;right:0}.proto-modal .table-scroll{max-height:320px}</style><div id="mask"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s)),card=$('.content-card'),mask=$('#mask')
+let mode=0,focusRow=-1,timer
+function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2400)}
+$('#sidebarToggle').onclick=()=>$('#layout').classList.toggle('sidebar-collapsed')
+$('.menu-item').onclick=$('.page-tab').onclick=()=>go(0)
+function pick(opts,m=false,v='',id=''){return '<div class="proto-select '+(m?'is-multiple':'')+'" data-id="'+id+'" onclick="choose(event,this)"><span class="single-value">'+v+'</span><span class="arrow"></span><div class="proto-dropdown">'+opts.map(x=>'<div class="proto-option '+(v===x?'is-selected':'')+'">'+(m?'<i class="check"></i>':'')+x+'</div>').join('')+'</div></div>'}
+function closeMenus(){all('.is-open').forEach(e=>e.classList.remove('is-open'))}
+document.onclick=closeMenus
+function choose(e,b){
+e.stopPropagation();let a=e.target.closest('.proto-option'),multi=b.classList.contains('is-multiple'),opts=Array.from(b.querySelectorAll('.proto-option')),del=e.target.closest('.proto-tag')
+if(a){if(!multi)opts.forEach(o=>o.classList.remove('is-selected'));a.classList.toggle('is-selected')}
+else if(del)opts.find(o=>o.textContent==del.firstChild.textContent).classList.remove('is-selected')
+else if(e.target.closest('.clear-x'))opts.forEach(o=>o.classList.remove('is-selected'))
+else{let opened=b.classList.contains('is-open');closeMenus();if(!opened)b.classList.add('is-open');return}
+let values=opts.filter(o=>o.classList.contains('is-selected')).map(o=>o.textContent)
+b.classList.toggle('has-value',!!values.length)
+while(!b.firstElementChild.matches('.arrow'))b.firstElementChild.remove()
+b.insertAdjacentHTML('afterbegin',multi&&values.length?values.map(x=>'<span class="proto-tag"><span class="tag-text">'+x+'</span><span class="tag-close">×</span></span>').join('')+'<span class="clear-x">×</span>':'<span class="single-value">'+(values[0]||'')+'</span>')
+if(!multi||!a)closeMenus()
+
+if(b.dataset.id==='scope')setScope(values[0])
+}
+function range(){return '<div class="proto-range"><input class="range-part" type="date"><span class="range-sep">→</span><input class="range-part" type="date"></div>'}
+const input=(v='',type='text',id='')=>'<input class="proto-input" type="'+type+'" value="'+v+'" id="'+id+'">'
+const link=(x,fn)=>'<button class="link" onclick="'+fn+'">'+x+'</button>'
+const selected=()=>all('.row-check:checked').map(x=>+x.value)
+function table(head,data,checks=false){return '<table class="data-table"><thead><tr>'+(checks?'<th class="col-checkbox"><input type="checkbox" id="every" onchange="check(this.checked)"></th>':'')+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,i)=>'<tr>'+(checks?'<td class="col-checkbox"><input type="checkbox" class="row-check" value="'+i+'" onchange="check()"></td>':'')+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function resetFilters(){$('.filter-grid').innerHTML=filters();toast('已重置')}
+function hide(){mask.innerHTML=''}
+mask.onclick=e=>{if(e.target===mask)hide()}
+document.onkeydown=e=>{if(e.key==='Escape')hide()}
+let submit
+function modal(title,body,label='',fn,wide=true){
+submit=fn;mask.innerHTML='<div role="dialog" class="proto-modal '+(wide?'is-lg':'is-md')+'"><div class="proto-modal-hd"><span class="proto-modal-title">'+title+'</span><span class="proto-modal-close" onclick="hide()">×</span></div><div class="proto-modal-bd">'+body+'</div><div class="proto-modal-ft"><button class="btn" onclick="hide()">'+(label?'取消':'关闭')+'</button>'+(label?'<button class="btn btn-primary" onclick="submit()">'+label+'</button>':'')+'</div></div>'}
+const form=(l,c)=>'<div class="proto-form-item"><span class="proto-form-label">'+l+'</span><div class="proto-form-ctrl">'+c+'</div></div>'
+const nets=['一级网点 A','一级网点 B','一级网点 C'],levels=['错发分拨＋目的分拨','错发分拨＋目的省区','错发省区＋目的分拨','错发省区＋目的省区'],areas=['浙江省区','安徽省区','江苏省区'],sites=['萧山分拨中心','杭州分拨中心'],ends=['金华分拨中心','合肥分拨中心','台州分拨中心']
+const titles=['汇总记录','子单明细','混装加收','加收标准','待补算','补算记录']
+const items=[
+['12-23',0,0,levels[0],'0.06','120','7.20','扣费成功'],
+['12-23',1,1,'—','—','85','—','未匹配标准'],
+['12-23',2,2,levels[1],'0.04','160','6.40','扣费成功'],
+['12-22',1,0,levels[0],'0.06','100','6.00','扣费成功'],
+['12-21',0,0,levels[0],'0.06','90','5.40','扣费失败'],
+['12-20',2,2,levels[1],'0.04','60','2.40','扣费失败']]
+const dimensions={'错发分拨':sites,'目的分拨':ends,'错发省区':areas,'目的省区':areas}
+const staff=['业务人员甲','业务人员乙','业务人员丙','当前用户']
+const ruleNo=i=>'JS202612'+String(i+1).padStart(4,'0')
+const stamp=()=>new Date().toLocaleString('sv-SE')
+const rules=levels.map((x,i)=>[x,[sites[0],sites[0],areas[1],areas[2]][i],[ends[0],areas[0],ends[2],areas[1]][i],['0.06','0.04','0.05','0.03'][i],'2026-12-18','2026-12-31',ruleNo(i),staff[i%3],'2026-12-15 09:10:00',staff[(i+1)%3],'2026-12-17 16:20:00'])
+const ruleHeads=['配置方式','错发分拨','错发省区','目的分拨','目的省区','加收单价（元/kg）','生效日期','加收标准编号','创建人','创建时间','修改人','修改时间']
+function showRule(r){
+const [kind,from,to,unit,start,end,...meta]=r
+return [kind,...(kind.startsWith('错发分拨')?[from,'—']:['—',from]),...(kind.endsWith('目的分拨')?[to,'—']:['—',to]),unit,start+' 15:00:00 ～ '+end+' 14:59:59',...meta]
+}
+const revisions=rules.map((r,i)=>{
+const first=[...r];first[3]=['0.08','0.07','0.09','0.05'][i];first[5]='2026-12-28';first[9]=first[10]='—'
+const prev=[...first];prev[5]=r[5];prev[9]=staff[(i+2)%3];prev[10]='2026-12-16 11:30:00'
+return [first,prev,r]
+})
+const addedRule=[levels[0],sites[0],ends[1],'0.05','2026-12-23','2026-12-31',ruleNo(4),staff[0],'2026-12-24 15:10:00','—','—']
+rules.push(addedRule)
+revisions.push([addedRule])
+const backFilters=['入库日期','网点名称','错发（收入）分拨','目的分拨']
+const backHeads=['入库日期','网点名称','错交（收入）分拨','目的分拨','子单数量','总结算重量（kg）','总加收费用（元）','加收乱转货操作费（元）','加收乱转货转运费（元）','加收价格（元/kg）','加收标准编号','交易流水号']
+const backSample=[...fee(1).slice(0,4),'1','85','4.25','1.25','3.00','0.05',ruleNo(4),'—']
+const summaryHeads=['入库日期','网点名称','错交(收入)分拨','目的分拨','处理状态','子单数量','总结算重量(kg)','总加收费用（元）','加收乱转货操作费（元）','加收乱转货转运费（元）','加收价格（元/kg）','加收标准编号','财务加收结果','交易流水号']
+const phases=['已处理','未匹配标准','已处理','已处理','已处理','已处理']
+const parts=[['2.20','5.00'],['—','—'],['2.40','4.00'],['2.00','4.00'],['1.40','4.00'],['0.80','1.60']]
+
+
+const status=x=>`<span class="${['扣费成功','加收成功'].includes(x)?'ok':/失败|未匹配|待补算/.test(x)?'warn':'blue'}">${x}</span>`
+function route(i){
+let [day,n,d]=items[i],first=n===0?'直营集配站甲':n===1?'非直营集配站乙':ends[d]
+return [n===0?'一点多交':'普通交件',first,n===0?ends[d]:first,n===0?'集配站发件错误':'网点首段发件错误','53805302022611010'+i,sites[0],sites[0]]
+}
+const routeHeads=['交件类型','规定首分拨','规定下一站','加收原因','判责装车交接单号','装车交接单下一站','实际卸货分拨']
+const common=['业务日期','一级网点','错发分拨','目的分拨'],price=['匹配方式','单价（元/kg）','计费重量（kg）','加收金额（元）']
+function fee(i){let [day,n,d,...rest]=items[i];return ['2026-'+day,nets[n],sites[0],ends[d],...rest.slice(0,4)]}
+const child=i=>'3311566618040002000'+i
+const mixNets=['一级加盟网点 A','一级加盟网点 B','一级加盟网点 C','直营集配站甲','非直营集配站乙']
+const filterOptions={'错发（收入）分拨':sites,'发起人':staff,'创建人':staff,'修改人':staff,'错交(收入)分拨':sites,'财务加收结果':['全部','加收成功','加收失败'],'网点名称':mixNets,'一级网点':nets,'收入分拨':sites,'配置方式':levels,...dimensions,'处理状态':['全部','已处理','未匹配标准'],'交件类型':['全部','一点多交','普通交件']}
+function filters(){
+let fields=[['编号组合',...summaryHeads.slice(0,4),'处理状态','财务加收结果'],['编号组合',...summaryHeads.slice(0,4),'处理状态','财务加收结果','交件类型','判责装车交接单号'],['录入日期','网点名称','收入分拨','财务加收结果'],['配置方式','错发分拨','错发省区','目的分拨','目的省区','生效日期','创建人','创建时间','修改人','修改时间'],backFilters,[...backFilters,'发起时间','发起人','补算任务号','加收标准编号','交易流水号','财务加收结果']][mode]
+return fields.map(x=>x==='编号组合'?'<div class="filter-item"><div class="proto-field-switch">'+pick(mode===1?['子单号','交易流水号','加收标准编号']:['交易流水号','加收标准编号'],false,mode===1?'子单号':'交易流水号','serialType').replace('class="proto-select ','class="proto-select proto-field-switch-name ')+'<div class="proto-field-switch-ctrl">'+input('','text','serialValue')+'</div></div></div>':`<div class="filter-item"><span class="filter-label">${x}</span><div class="filter-control-wrap">${/日期|时间/.test(x)?range():filterOptions[x]?pick(filterOptions[x],filterOptions[x][0]!=='全部',x==='处理状态'?(mode===1&&focusRow>=0?phases[focusRow]:'已处理'):filterOptions[x][0]==='全部'?'全部':''):input()}</div></div>`).join('')
+}
+function editSelected(){const ids=selected();if(ids.length!==1)return toast('请选择一条加收标准进行编辑');edit(ids[0])}
+function check(v){if(v!==undefined)all('.row-check').forEach(e=>e.checked=v);if(mode===3){const n=selected().length;$('#every').checked=n===rules.length;$('#every').indeterminate=n>0&&n<rules.length;return}$('#every').checked=!!selected().length;$('#count').textContent='已选 '+selected().length+' 条'}
+const button=(name,fn)=>`<button class="btn-action primary" onclick="${fn}">${name}</button>`
+function go(m,i=-1){
+mode=m;focusRow=i
+let h,d,a='',note='',group=m<2?0:m===3?1:m===2?3:2
+if(!m){
+h=[...summaryHeads,'费用详情']
+d=items.map((r,j)=>{const row=summaryRow(j);row[5]=link(row[5],'go(1,'+j+')');return [...row,link('查看','summaryDetails('+j+')')]})
+note='入库日期统计时段为当日 15:00:00 ～ 次日 14:59:59'
+}else if(m===1){
+h=['入库日期','子单号',...summaryHeads.slice(1,5),'结算重量（kg）',...routeHeads,'匹配方式','加收费用（元）',...summaryHeads.slice(8)]
+d=(i<0?items.map((_,j)=>j):[i]).map(j=>{
+const row=summaryRow(j)
+return [row[0],child(j),...row.slice(1,5),row[6],...route(j),items[j][3],...row.slice(7)]
+})
+note='入库日期统计时段为当日 15:00:00 ～ 次日 14:59:59'
+if(i>=0)a=link('查看全部子单','go(1)')
+}else if(m===2){
+h=['加收网点','收入分拨','加收金额（元）','加收原因','附件','财务加收结果','交易流水号','录入人','录入时间']
+d=[[mixNets[0],sites[0],'50.00','混装导致额外装卸',link('混装加收附件.png','viewMixRecord()'),status('加收成功'),'JY20261223020','业务人员甲','2026-12-23 16:20'],[mixNets[1],sites[1],'35.00','—','—',status('加收失败'),'—','业务人员乙','2026-12-23 17:30']]
+a=button('录入混装加收','manual()')+'<button class="btn-action" onclick="importRules()">导入</button>'
+}else if(m===3){
+h=[...ruleHeads,'操作']
+d=rules.map((r,j)=>[...showRule(r),link('变更记录','historyOf('+j+')')])
+a=button('新增','edit(-1)')+'<button class="btn-action" onclick="editSelected()">编辑</button><button class="btn-action" onclick="importRules()">导入</button>';note=link('查看匹配顺序','priority()')
+}else if(m===4){
+h=backHeads.slice(0,-1);d=[backSample.slice(0,-1)]
+a=button('发起补算','review()')+'<span class="muted" id="count">已选 0 条</span>';note='仅展示原未匹配标准、现已匹配到有效加收标准的记录'
+}else{
+h=['补算任务号','发起时间','发起人','财务加收结果',...backHeads]
+d=[3,5].map((j,k)=>{
+const row=summaryRow(j)
+return ['BS2026122300'+(k+1),'2026-12-23 '+(k?'16:30:00':'16:15:00'),staff[k],row[12],...row.slice(0,4),...row.slice(5,12),row[13]]
+})
+}
+card.classList.toggle('back-page',m>=4||m===1)
+card.innerHTML=`<section class="filter-area"><div class="filter-grid">${filters()}</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="toast('查询完成')">查询</button></div></section>
+<nav class="content-tabs">${['费用管理','加收标准','补算','混装加收'].map((t,j)=>`<div class="content-tab ${group===j?'active':''}" onclick="go(${[0,3,4,2][j]})">${t}</div>`).join('')}</nav>
+${(m===2||m===3)?'':`<div class="sub">${[[0,1],[3],[4,5],[2]][group].map(j=>`<button class="${m===j?'on':''}" onclick="go(${j})">${titles[j]}</button>`).join('')}</div>`}
+<section class="action-bar">${a}<button class="btn-action" onclick="toast('导出任务已提交')">导出</button><span class="muted day-note">${note}</span></section>
+<section class="table-area"><div class="table-scroll ${[0,3].includes(m)?'ops':''}">${table(h,d,m===3||m===4)}</div><div class="pagination">共 ${d.length} 条　<button disabled class="page-btn">‹</button><button class="page-btn active">1</button><button disabled class="page-btn">›</button></div></section>`
+if(m<2){
+const totals=m===1&&i>=0?summaryRow(i).slice(5,10):['6','615','27.40','8.80','18.60']
+const labels=['子单数量','总结算重量','总加收费用','加收乱转货操作费','加收乱转货转运费']
+const bar=labels.map((label,k)=>'<span>'+label+'：'+totals[k]+(totals[k]==='—'||!k?'':k===1?' kg':' 元')+'</span>').join('')
+card.querySelector('.pagination').insertAdjacentHTML('beforebegin','<div class="summary-totals" aria-label="'+titles[m]+'合计">'+bar+'</div>')
+}
+
+}
+
+const kv=(h,v)=>'<div class="kv">'+h.map((k,i)=>'<div><span>'+k+'</span>'+v[i]+'</div>').join('')+'</div>'
+function summaryRow(j){const r=items[j];const f=fee(j),paid=r[7]==='扣费成功';return [f[0],f[1],f[2],f[3],status(phases[j]),'1',f[6],f[7],...parts[j],f[5],j===1?'—':ruleNo(levels.indexOf(f[4])),paid?status('加收成功'):phases[j]==='已处理'?status('加收失败'):'—',paid?'JY2026'+r[0].replace('-','')+'00'+j:'—']}
+function summaryDetails(i){modal('费用详情',kv(summaryHeads,summaryRow(i)))}
+function historyOf(i){
+const data=revisions[i].map(showRule)
+const groups=data.map((row,j)=>{
+const old=data[j-1]
+function snapshot(values,kind,label){
+const cells=values.map((v,k)=>old&&k<7&&old[k]!==row[k]?'<span class="diff">'+v+'</span>':v)
+return '<div class="snapshot '+kind+'"><div class="audit-label">'+label+'</div><div class="audit-scroll">'+table(ruleHeads.slice(0,7),[cells.slice(0,7)])+'</div></div>'
+}
+return '<section class="audit"><header>'+(old?'变更时间：'+row[11]+'　　变更人：'+row[10]:'创建时间：'+row[9]+'　　创建人：'+row[8])+'</header>'+
+(old?snapshot(old,'before','变更前')+snapshot(row,'after','变更后'):snapshot(row,'initial','新增'))+'</section>'
+})
+modal('变更记录 · '+rules[i][6],groups.reverse().join(''))
+for(const group of all('#mask .audit')){
+const pair=group.querySelectorAll('.audit-scroll')
+for(const pane of pair)pane.onscroll=()=>{for(const other of pair)if(other!==pane&&other.scrollLeft!==pane.scrollLeft)other.scrollLeft=pane.scrollLeft}
+}
+}
+function finish(t){hide();toast(t)}
+function review(){
+if(!selected().length)return toast('请先勾选待补算记录')
+modal('发起补算','<div class="summary">本次补算：1 条<br>总结算重量：85 kg<br>总加收费用：4.25 元</div>是否确认加收？','确认加收',()=>{check(false);finish('已提交补算')},false)
+}
+const value=id=>$('[data-id="'+id+'"] .single-value')?.textContent
+function mixOptions(){
+closeMenus()
+const field=$('#mixNet'),v=field.value.trim()
+$('#bindingNote').hidden=!(mixNets.includes(v)&&v.includes('集配站'))
+const options=mixNets.filter(x=>x.includes(v))
+$('#mixOptions').innerHTML=options.map(x=>'<div class="proto-option">'+x+'</div>').join('')||'<div class="muted">未找到网点</div>'
+field.parentElement.classList.add('is-open')
+}
+function viewMixRecord(){
+const c=document.createElement('canvas');c.width=800;c.height=450
+const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,800,450)
+modal('附件预览 · 混装加收附件.png','<img alt="空白附件" style="display:block;width:min(800px,100%);margin:auto;border:1px solid #dbe3ed" src="'+c.toDataURL()+'">')
+}
+function manual(){
+const net='<div class="proto-select" id="mixPicker"><input autocomplete="off" id="mixNet" placeholder="输入或选择网点、集配站"><span class="arrow"></span><div id="mixOptions" class="proto-dropdown"></div></div><div id="bindingNote" class="warn" hidden>加收费用将从该集配站绑定的网点扣除。</div>'
+modal('录入混装加收',form('加收网点',net)+form('收入分拨',pick(sites,false,'','site'))+form('加收金额（元）',input('','number','amount'))+
+form('加收原因','<textarea class="proto-input" id="mixReason" placeholder="选填，请输入加收原因"></textarea>')+
+form('附件','<input type="file" id="mixFile" multiple hidden><button class="btn" id="chooseFiles">上传附件</button>　<span class="muted">选填</span><div id="mixFiles"></div>'),
+'提交财务加收',()=>{
+if(!mixNets.includes($('#mixNet').value.trim())||!value('site')||!$('#amount').value)return toast('请填写加收网点、收入分拨和加收金额')
+finish('已提交财务加收')},false)
+$('#chooseFiles').onclick=()=>$('#mixFile').click()
+$('#mixFile').onchange=()=>{
+const list=$('#mixFiles');list.replaceChildren()
+for(const f of $('#mixFile').files){const line=document.createElement('div');line.textContent=f.name;list.append(line)}
+if(list.children.length)list.append(Object.assign(document.createElement('button'),{className:'link',textContent:'清空附件',onclick:()=>{$('#mixFile').value='';list.replaceChildren()}}))
+}
+const field=$('#mixNet')
+field.oninput=mixOptions
+$('#mixPicker').onclick=e=>{
+e.stopPropagation()
+if(e.target.matches('.proto-option')){field.value=e.target.textContent;mixOptions();closeMenus();return}
+field.focus();field.select();mixOptions()
+if(mixNets.includes(field.value))$('#mixOptions').innerHTML=mixNets.map(x=>'<div class="proto-option">'+x+'</div>').join('')
+}
+field.onkeydown=e=>{if(e.key==='Enter')$('#mixOptions .proto-option')?.click()}
+
+}
+function priority(){
+modal('加收标准匹配顺序','<div class="summary">同一方向的一级网点共用加收标准。按以下顺序查找有效标准，匹配到一条即停止，不叠加。</div>'+levels.map((x,i)=>'<p>'+(i+1)+'　'+x+'</p>').join('')+'未匹配到标准时保留数据，暂不扣费。','',null,false)
+}
+function directions(x,r=[]){
+return (x?x.split('＋'):['错发方向','目的方向']).map((k,i)=>form(k,x?pick(dimensions[k],false,r[i+1]||'',i?'to':'from'):'<input disabled class="proto-input" placeholder="请先选择配置方式">')).join('')
+}
+function setScope(x){$('#directions').innerHTML=directions(x)}
+function importRules(){
+modal(mode===2?'批量导入混装加收':'批量导入加收标准',`              <a class="proto-import-tpl" href="javascript:void(0)">模板下载</a>
+              <div class="proto-import-drop">
+                <svg class="proto-import-cloud" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M38.7 20.1A12 12 0 0 0 16.2 14 9 9 0 0 0 8 30.9h2.1A10.9 10.9 0 0 0 12 31h24a8 8 0 0 0 2.7-10.9z" stroke="currentColor" stroke-width="2" fill="currentColor" opacity=".25"/>
+                  <path d="M24 34V18M24 18l-6 6M24 18l6 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="proto-import-tip">
+                  <span class="link">点击上传</span><span class="muted">, 只能上传excel文件</span>
+                </div>
+</div><input hidden type="file" id="excel" accept=".xls,.xlsx"><div id="filename"></div>`,'确定',()=>{
+if(!$('#excel').files.length)return toast('请选择 Excel 文件')
+if(!/\.xlsx?$/i.test($('#excel').files[0].name))return toast('请选择 Excel 文件')
+finish('导入任务已提交')
+},false)
+$('.proto-import-tpl').onclick=e=>{e.preventDefault();toast('已提交模板下载请求')}
+$('.proto-import-drop').onclick=()=>$('#excel').click()
+$('#excel').onchange=()=>$('#filename').textContent=$('#excel').files[0]?.name||''
+}
+const dated=(v,id,t)=>'<div class="fixed-date">'+input(v,'date',id)+'<span>'+t+'</span></div>'
+function edit(i){
+const r=rules[i]||[]
+modal(i<0?'新增加收标准':'编辑加收标准','<div class="pairs">'+
+form('配置方式',pick(levels,false,r[0]||'','scope'))+'</div><div class="pairs" id="directions">'+directions(r[0],r)+'</div><div class="pairs">'+
+form('加收单价（元/kg）',input(r[3],'number','unit'))+'</div><div class="pairs">'+
+form('生效开始日期',dated(r[4],'start','15:00:00'))+form('生效结束时间',dated(r[5],'end','14:59:59'))+'</div>','保存',()=>{
+if(!value('scope')||!value('from')||!value('to')||!$('#unit').value)return toast('请补充配置方式、错发方向、目的方向及加收单价')
+const next=[value('scope'),value('from'),value('to'),$('#unit').value,$('#start').value,$('#end').value,...(i<0?[ruleNo(rules.length),'当前用户',stamp(),'—','—']:[...r.slice(6,9),'当前用户',stamp()])]
+if(i<0){rules.unshift(next);revisions.unshift([next])}else{rules[i]=next;revisions[i].push(next)}
+finish('加收标准已保存');go(3)
+})
+}
+go(0)
+</script>
+<style>
+    .proto-import-tpl {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: var(--primary);
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .proto-import-tpl:hover { color: var(--primary-hover); }
+    .proto-import-drop {
+      border: 1px dashed #d9d9d9;
+      border-radius: 4px;
+      background: #fafafa;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px 16px;
+      cursor: pointer;
+    }
+    .proto-import-drop:hover { border-color: var(--primary); }
+    .proto-import-cloud {
+      width: 48px;
+      height: 48px;
+      color: #d9d9d9;
+    }
+    .proto-import-tip {
+      font-size: 14px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .proto-import-tip .link { color: var(--primary); }
+    .proto-import-tip .muted { color: var(--text-secondary); }
+#mixPicker input{border:0;outline:none;flex:1;min-width:0;font:inherit}
+#mixOptions{width:100%;max-height:215px;overflow:auto}
+#bindingNote{font-size:13px;margin-top:5px}
+#mixReason{width:100%;height:68px;resize:vertical;padding:6px 10px}
+#mixFiles{font-size:13px;overflow-wrap:anywhere;max-height:85px;overflow:auto}
+#filename{overflow-wrap:anywhere;margin-top:10px}
+.pairs .fixed-date input{min-width:0;flex:1}
+.pairs .fixed-date span{padding:0 7px}
+.proto-modal-bd:has(.kv) .kv{margin-bottom:18px}
+
+.proto-modal:has(.audit){width:min(1800px,96vw)}
+.proto-modal-bd:has(.audit){min-height:0;overflow:auto;padding:18px 22px}
+.audit{font-size:14px;color:#333}
+.audit+.audit{margin-top:16px;border-top:1px solid #d8dfe6;padding-top:12px}
+.audit .before{--mark:#ed2525}.audit .after{--mark:#23ac49}.audit .initial{--mark:#2168c6}
+.audit-label{display:flex;align-items:center;gap:10px;margin:8px 0 5px}
+.audit-label:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--mark)}
+.audit-scroll{overflow-x:auto;border:1px solid #ddd}
+.audit-scroll .data-table{table-layout:fixed;width:100%;min-width:1210px;border-collapse:collapse}
+.audit-scroll :is(td,th){text-align:center;white-space:nowrap;padding:9px 4px;border:1px solid #ddd;color:#333}
+.audit-scroll th{background:#f7f7f7;position:static}
+.audit-scroll th:first-child{width:215px}.audit-scroll th:nth-child(7){width:350px}
+
+.audit .diff{color:var(--mark)}
+.proto-field-switch .proto-field-switch-name{flex:0 0 132px;width:132px}
+#serialValue{width:100%}
+.back-page .filter-item .filter-label{flex-basis:126px;width:126px;max-width:126px}
+.summary-totals{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 16px;background:var(--primary-soft);color:#17283e;font-size:14px;line-height:22px;font-variant-numeric:tabular-nums}
+.summary-totals span{white-space:nowrap}
+.summary-totals span:not(:last-child)::after{content:'；'}
+.ops :is(th,td):last-child{position:sticky;right:0;background:white;box-shadow:-3px 0 6px #20304b0c;z-index:2}
+.ops th:last-child{background:#f5f7fa}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.proto-modal .proto-form-item{margin-bottom:18px;display:flex}
+.proto-form-ctrl,#org{flex:1;width:100%}
+.proto-form-ctrl .proto-select{width:100%}
+.proto-select .single-value:empty:after{content:"请选择";color:#aaa}
+.data-table th{white-space:nowrap}
+.proto-modal .kv{font-size:13px}
+.proto-modal.is-md{width:530px}
+.proto-modal-bd{padding:24px}
+.content-tab{cursor:pointer}
+</style></body></html>
