@@ -1414,7 +1414,7 @@ function splitBar(){
 return '<div id="splitBar">费用划分比例　'+ratioNames.map((n,i)=>n+' <strong>'+feeRatios[i]+'%</strong>').join('　')+'　'+link('编辑比例','editSplit()')+'</div>'
 }
 function editSplit(){
-modal('编辑费用划分比例',ratioNames.map((n,i)=>form(n,'<div class="fixed-date"><input aria-label="'+n+'" class="proto-input" type="number" step="any" min="0" max="100" value="'+feeRatios[i]+'" id="ratio'+i+'" oninput="balanceRatio('+i+')"><span>%</span></div>')).join('')+'<div class="muted">两项比例合计须为 100%。保存后，计费和补算立即使用新比例。</div>','保存',()=>{
+modal('编辑费用划分比例',ratioNames.map((n,i)=>form(n,'<div class="fixed-date"><input aria-label="'+n+'" class="proto-input" type="number" step="any" min="0" max="100" value="'+feeRatios[i]+'" id="ratio'+i+'" oninput="balanceRatio('+i+')"><span>%</span></div>')).join('')+'<div class="muted">两项比例合计须为 100%。保存后，后续加收和补算立即使用新比例。</div>','保存',()=>{
 const next=[0,1].map(i=>$('#ratio'+i).valueAsNumber)
 if(next.some(x=>!Number.isFinite(x)||x<0||x>100)||Math.abs(next[0]+next[1]-100)>1e-9)return toast('请填写有效比例，两项合计须为 100%')
 feeRatios=next
