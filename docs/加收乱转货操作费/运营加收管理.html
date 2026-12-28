@@ -1223,6 +1223,12 @@ if(!multi||!a)closeMenus()
 
 if(b.dataset.id==='scope')setScope(values[0])
 }
+function displayTime(field){
+ const value=field.value
+ const full=value.length===16?value+':00':value
+ field.nextElementSibling.textContent=full.replace('T',String.fromCharCode(10))
+ field.title=full.replace('T',' ')
+}
 function range(label){
  const timed=label.endsWith('时间')
  let date=''
@@ -1231,6 +1237,10 @@ function range(label){
   date=mode===1&&focusRow>=0?fee(focusRow)[0]:yesterday.toLocaleDateString('sv-SE')
  }
  const fields=['开始','结束'].map(side=>'<input class="range-part" aria-label="'+label+side+'" type="'+(timed?'datetime-local':'date')+'" '+(timed?'step="1"':'value="'+date+'"')+'>')
+ if(timed){
+  const ends=fields.map((field,i)=>'<label class="time-end">'+field.replace('step="1"','step="1" onclick="this.showPicker?.()" oninput="displayTime(this)"')+'<span data-hint="'+(i?'结束时间':'开始时间')+'"></span></label>')
+  return '<div class="proto-range">'+ends.join('<span class="range-sep">→</span>')+'</div>'
+ }
  return '<div class="proto-range">'+fields.join('<span class="range-sep">→</span>')+'</div>'
 }
 const input=(v='',type='text',id='')=>'<input class="proto-input" type="'+type+'" value="'+v+'" id="'+id+'">'
@@ -1688,10 +1698,15 @@ go(0)
 #serialValue{width:100%}
 textarea#serialValue{display:block;resize:none;height:32px;padding:5px 10px;font:inherit;line-height:20px;position:relative;background:#fff}
 textarea#serialValue:focus{height:110px;z-index:60;box-shadow:0 3px 10px #0002}
-.filter-item:has([type=datetime-local]){grid-column:span 2}
-.filter-item:has(+ .filter-item [aria-label="创建时间开始"]){grid-column:1}
-.filter-item:has([type=datetime-local]) .proto-range{max-width:560px}
 .filter-item:has([type=datetime-local]) .range-part{flex:1;min-width:0}
+.back-page .proto-range:has(.time-end){padding:0 3px;gap:1px}
+.back-page .proto-range:has(.time-end) .range-sep{padding:0}
+.time-end{position:relative;flex:1;min-width:0;text-align:center;container-type:inline-size}
+.time-end input{position:absolute;inset:0;width:100%!important;opacity:0;cursor:pointer}
+.time-end span{display:block;color:var(--text);font-size:12px;line-height:14px}
+.time-end span:empty::before{content:attr(data-hint);color:#bfbfbf;font-size:14px}
+.time-end:focus-within{outline:1px solid var(--primary);border-radius:3px}
+@container (max-width:125px){.time-end span{white-space:pre-line}}
 .filter-item .filter-label{min-width:100px}.back-page .filter-item .filter-label{flex-basis:126px;width:126px;max-width:126px}
 .back-options{display:flex;gap:20px;border-bottom:1px solid var(--border-light)}
 .back-options button{border:0;background:none;font:inherit;color:#526173;padding:2px 4px 8px}
