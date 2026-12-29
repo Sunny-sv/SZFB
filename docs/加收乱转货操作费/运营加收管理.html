@@ -1477,7 +1477,7 @@ note='入库日期统计时段为当日 15:00:00 ～ 次日 14:59:59'
 }else if(m===2){
 h=['加收网点','收入分拨','加收金额（元）','加收原因','附件','财务加收结果','交易单号','录入人','录入时间']
 d=[[mixNets[0],sites[0],'50.00','混装导致额外装卸',link('混装加收附件.png','viewMixRecord()'),status('加收成功'),'HZJ2026122300000001','业务人员甲','2026-12-23 16:20'],[mixNets[1],sites[1],'35.00','—','—',status('加收失败'),'HZJ2026122300000002','业务人员乙','2026-12-23 17:30']]
-a=button('录入混装加收','manual()')+'<button class="btn-action" onclick="importRules()">导入</button>'
+a=button('录入混装加收','manual()')
 }else if(m===3){
 h=[...ruleHeads,'操作']
 d=rules.map((r,j)=>[...showRule(r),link('变更记录','historyOf('+j+')')])
@@ -1601,7 +1601,7 @@ return (x?x.split('＋'):['错发方向','目的方向']).map((k,i)=>form(k,x?pi
 }
 function setScope(x){$('#directions').innerHTML=directions(x)}
 function importRules(){
-modal(mode===2?'批量导入混装加收':'批量导入加收标准',`${mode===2?'<div class="warn">仅支持一级加盟网点，不支持导入附件。导入成功后将自动逐条提交财务加收。</div>':''}<a class="proto-import-tpl" href="javascript:void(0)">模板下载</a>
+modal('批量导入加收标准',`<a class="proto-import-tpl" href="javascript:void(0)">模板下载</a>
               <div class="proto-import-drop">
                 <svg class="proto-import-cloud" viewBox="0 0 48 48" fill="none" aria-hidden="true">
                   <path d="M38.7 20.1A12 12 0 0 0 16.2 14 9 9 0 0 0 8 30.9h2.1A10.9 10.9 0 0 0 12 31h24a8 8 0 0 0 2.7-10.9z" stroke="currentColor" stroke-width="2" fill="currentColor" opacity=".25"/>
