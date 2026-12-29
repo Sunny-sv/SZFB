@@ -1408,31 +1408,6 @@ $('#every').checked=n>0&&n===allowed.length
 $('#every').indeterminate=n>0&&n<allowed.length
 if($('#count'))$('#count').textContent='已选 '+n+' 条'
 }
-let feeRatios=[45,55]
-const ratioNames=['乱转货操作费','乱转货转运费']
-function splitBar(){
-return '<div id="splitBar">费用划分比例　'+ratioNames.map((n,i)=>n+' <strong>'+feeRatios[i]+'%</strong>').join('　')+'　'+link('编辑比例','editSplit()')+'</div>'
-}
-function editSplit(){
-modal('编辑费用划分比例',ratioNames.map((n,i)=>form(n,'<div class="fixed-date"><input aria-label="'+n+'" class="proto-input" type="number" step="any" min="0" max="100" value="'+feeRatios[i]+'" id="ratio'+i+'" oninput="balanceRatio('+i+')"><span>%</span></div>')).join('')+'<div class="muted">两项比例合计须为 100%。保存后，后续加收和补算立即使用新比例。</div>','保存',()=>{
-const next=[0,1].map(i=>$('#ratio'+i).valueAsNumber)
-if(next.some(x=>!Number.isFinite(x)||x<0||x>100)||Math.abs(next[0]+next[1]-100)>1e-9)return toast('请填写有效比例，两项合计须为 100%')
-feeRatios=next
-// 只更新未确认的补算示例，已计算的待处理记录保持原金额。
-if(!confirmations[1]){
- const cents=Math.round(Number(backSample[6])*100)
- const op=Math.round(cents*feeRatios[0]/100)
- backSample[7]=(op/100).toFixed(2)
- backSample[8]=((cents-op)/100).toFixed(2)
-}
-$('#splitBar').outerHTML=splitBar()
-finish('费用划分比例已保存')
-},false)
-}
-function balanceRatio(i){
-const v=$('#ratio'+i).valueAsNumber
-$('#ratio'+(1-i)).value=v>=0&&v<=100?Number((100-v).toFixed(10)):''
-}
 function confirmExamples(ids){
  const time=stamp()
  for(const j of ids){
@@ -1500,7 +1475,7 @@ card.classList.toggle('back-page',m>=4||m===1)
 card.innerHTML=`<section class="filter-area"><div class="filter-grid">${filters()}</div><div class="filter-actions"><button class="btn" onclick="resetFilters()">重置</button><button class="btn btn-primary" onclick="if(mode===0){clearSelected();summaryPage(1)}toast('查询完成')">查询</button></div></section>
 <nav class="content-tabs">${['乱转货管理','乱装货管理'].map((t,j)=>`<div class="content-tab ${group===j?'active':''}" onclick="go(${[0,2][j]})">${t}</div>`).join('')}</nav>
 ${m===2?'':subNavigation(m)}
-<section class="action-bar">${a}<button class="btn-action" onclick="toast('导出任务已提交')">导出</button>${m===3?splitBar():''}<span class="muted day-note">${note}</span></section>
+<section class="action-bar">${a}<button class="btn-action" onclick="toast('导出任务已提交')">导出</button><span class="muted day-note">${note}</span></section>
 <section class="table-area"><div class="table-scroll ${[0,3].includes(m)?'ops':''}">${table(h,d,m===0||m===3||m===4)}</div><div class="pagination">共 ${d.length} 条　<button disabled class="page-btn">‹</button><button class="page-btn active">1</button><button disabled class="page-btn">›</button></div></section>`
 if(m===4&&!d.length)$('#every').disabled=true
 if(m===0){
@@ -1717,9 +1692,6 @@ textarea#serialValue:focus{height:110px;z-index:60;box-shadow:0 3px 10px #0002}
 .back-options{display:flex;gap:20px;border-bottom:1px solid var(--border-light)}
 .back-options button{border:0;background:none;font:inherit;color:#526173;padding:2px 4px 8px}
 .back-options button.active{color:var(--primary);border-bottom:2px solid var(--primary)}
-#splitBar{display:flex;align-items:center;padding:0 14px;min-height:32px;background:var(--primary-soft);border-radius:4px;font-size:14px;white-space:nowrap;color:#33465c}
-#splitBar strong{margin-left:5px;color:#0958be}
-.action-bar:has(#splitBar){flex-wrap:wrap;row-gap:8px}
 .selection-header{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 .selection-arrow{border:0;background:transparent;color:#777;padding:2px 0;cursor:pointer;font-size:12px;line-height:18px}
 .selection-arrow:hover{color:#1890ff}
