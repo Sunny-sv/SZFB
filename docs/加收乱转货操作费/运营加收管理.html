@@ -1600,13 +1600,13 @@ const r=rules[i]||[]
 modal(i<0?'新增加收标准':'编辑加收标准','<div class="pairs">'+
 form('配置方式',pick(levels,false,r[0]||'','scope'))+'</div><div class="pairs" id="directions">'+directions(r[0],r)+'</div><div class="pairs">'+
 form('加收单价（元/kg）',('<input class="proto-input" type="number" min="0.001" step="0.001" id="unit" value="'+(r[3]||'')+'">'))+'</div><div class="pairs">'+
-form('生效开始日期',dated(r[4],'start','15:00:00'))+form('生效结束时间',dated(r[5],'end','14:59:59'))+'</div>','保存',()=>{
+form('生效开始日期',dated(r[4],'start','15:00:00'))+form('生效结束日期',dated(r[5],'end','14:59:59'))+'</div>','保存',()=>{
 if(!value('scope')||!value('from')||!value('to')||!$('#unit').value)return toast('请补充配置方式、错发方向、目的方向及加收单价')
 const unit=$('#unit').value
 if(!/^(?:[0-9]+(?:[.][0-9]{1,3})?|[.][0-9]{1,3})$/.test(unit)||Number(unit)<=0)return toast('加收单价必须大于 0，最多支持 3 位小数')
 const start=$('#start').value,end=$('#end').value
-if(!start||!end)return toast('请选择生效开始日期和生效结束时间')
-if(end<=start)return toast('生效结束时间须晚于生效开始日期')
+if(!start||!end)return toast('请选择生效开始日期和生效结束日期')
+if(end<=start)return toast('生效结束日期须晚于生效开始日期')
 // 结束日 14:59:59 和同日 15:00:00 开始的标准不重叠。
 if(rules.some((other,j)=>j!==i&&other[0]===value('scope')&&other[1]===value('from')&&other[2]===value('to')&&start<other[5]&&end>other[4]))return toast('加收标准重复')
 const next=[value('scope'),value('from'),value('to'),$('#unit').value,$('#start').value,$('#end').value,...(i<0?[ruleNo(rules.length),'当前用户',stamp(),'—','—']:[...r.slice(6,9),'当前用户',stamp()])]
